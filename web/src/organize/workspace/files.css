@@ -1,0 +1,876 @@
+/* Redesign wave 3: the files lens (Understand, Propose, Refine), inline questions, notes for Claude, Apply and Done.
+   Tokens only (tokens.css); motion animates transform and opacity only. Prefix ws- like the rest of the workspace. */
+
+/* ------------------------------------------------------------------ Understand: the mix bar and the parts */
+
+.ws-mix .bar {
+  display: flex;
+  height: 8px;
+  border-radius: var(--r-full);
+  overflow: hidden;
+  gap: 2px;
+  background: var(--surface-3);
+}
+.ws-mix .bar i {
+  display: block;
+  height: 100%;
+}
+.ws-mix ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.ws-mix li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ws-urows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ws-urow {
+  display: grid;
+  grid-template-columns: 36px minmax(150px, 220px) 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--e1);
+}
+.ws-urow.ask {
+  background: var(--claude-soft-2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--claude) 45%, transparent);
+}
+.ws-ukind {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-md);
+}
+.ws-urow .nm {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.ws-urow .nm b {
+  font-size: 14px;
+  font-weight: 650;
+}
+.ws-urow .nm .ui-muted {
+  font-size: 12px;
+}
+.ws-urow .why {
+  font-size: 13px;
+  color: var(--text-2);
+  min-width: 0;
+  line-height: 1.45;
+}
+.ws-urow .why b {
+  color: var(--text);
+  font-weight: 650;
+}
+.ws-by {
+  color: var(--claude-text);
+  font-size: 12px;
+}
+.ws-by.you {
+  color: var(--accent-text);
+}
+.ws-treat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r-full);
+  border: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.ws-treat:hover {
+  box-shadow: inset 0 0 0 1px var(--field);
+}
+.ws-treat:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ws-treat.whole,
+.ws-treat.protected,
+.ws-treat.fixed {
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.ws-treat.fixed {
+  cursor: default;
+}
+.ws-treat.photos,
+.ws-treat.tidy,
+.ws-treat.unwrap,
+.ws-treat.recycle,
+.ws-treat.sort {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.ws-treat.ask {
+  background: var(--claude-soft);
+  color: var(--claude-text);
+}
+.ws-treat.keep {
+  background: var(--info-soft);
+  color: var(--info);
+}
+.ws-how {
+  list-style: none;
+  margin: 0;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.ws-how li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.ws-how .ic {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  box-shadow: var(--e1);
+  color: var(--text-2);
+}
+.ws-how b {
+  color: var(--text);
+}
+.ws-caches .h b {
+  font-weight: 650;
+}
+.ws-caches code {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+@media (max-width: 1100px) {
+  .ws-urow {
+    grid-template-columns: 36px 1fr auto;
+  }
+  .ws-urow .why {
+    grid-column: 2 / 4;
+  }
+}
+
+/* ------------------------------------------------------------------ inline questions */
+
+.ws-iq {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--claude-1), var(--surface) 90%);
+  box-shadow: inset 0 0 0 1px var(--claude-3);
+}
+.ws-iq-h {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+.ws-iq-h b {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-1);
+}
+.ws-iq-h svg {
+  color: var(--claude-9);
+}
+.ws-iq-why {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.ws-iq-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.ws-iq-rec {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 650;
+  opacity: 0.8;
+}
+.ws-iq-foot {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.ws-fq {
+  border-top: 1px solid var(--line-1);
+  padding: 10px 12px;
+}
+
+/* ------------------------------------------------------------------ Propose and Refine: tree columns and the rail */
+
+.ws-fprop {
+  min-height: 0;
+}
+.ws-fcol {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line-1);
+}
+.ws-fprop.both .ws-fcol.before {
+  flex: 0 0 34%;
+  background: var(--surface-2);
+}
+.ws-fcol-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 8px;
+  font-size: 13px;
+  min-width: 0;
+}
+.ws-fcol-h .ui-muted {
+  font-size: 12px;
+}
+.ws-hint {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ws-ftree {
+  flex: 1;
+  overflow: auto;
+  padding: 0 8px 14px;
+}
+.ws-ftree .ui-tn {
+  height: 30px;
+}
+.ws-ftree .ui-tn .nm {
+  font-weight: 450;
+  flex: 0 1 auto;
+}
+.ws-notedot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--claude);
+  vertical-align: middle;
+}
+.ws-legend {
+  display: inline-flex;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.ws-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ws-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--r-xs);
+  display: inline-block;
+}
+.ws-legend i.added {
+  background: var(--ok);
+}
+.ws-legend i.changed {
+  background: var(--warn);
+}
+.ws-legend i.removed {
+  background: var(--danger);
+}
+.ws-legend i.note {
+  background: var(--claude);
+  border-radius: 50%;
+}
+.ws-frename {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line-1);
+  background: var(--surface-2);
+}
+.ws-frename label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-2);
+  flex: 1;
+}
+.ws-revs {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ws-frail {
+  width: 360px;
+}
+.ws-railtabs {
+  display: flex;
+  gap: 4px;
+  padding: 12px 12px 0;
+}
+.ws-railtabs button {
+  flex: 1;
+  height: 30px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ws-railtabs button.on {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--e1);
+}
+.ws-railtabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.ui-pill.sm {
+  height: 17px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+.ws-changes {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 2px 12px 0;
+}
+/* Changes by reason (Lagoon 2, mockup 10): rows with an icon tile in the reason's colour and a switch, not cards. */
+.ws-cgroup {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  border-bottom: 1px solid var(--line-1);
+}
+.ws-cgroup-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 2px;
+}
+.ws-cgroup-row .ws-cgroup-h {
+  flex: 1;
+  min-width: 0;
+}
+.ws-cgroup-h .chev {
+  color: var(--text-4);
+  flex: none;
+}
+.ws-cgroup.static {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  background: none;
+  box-shadow: none;
+}
+.ws-cgroup.static p,
+.ws-cgroup-h .t span {
+  margin: 1px 0 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.ws-cgroup.static b,
+.ws-cgroup-h .t b {
+  font-size: 13px;
+  font-weight: 650;
+}
+.ws-cgroup.off .t b {
+  color: var(--text-3);
+}
+.ws-cgroup-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--r-lg);
+}
+.ws-cgroup-h .t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ws-cgroup-h:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.ws-cic {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-md);
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--info-3);
+  color: var(--info-11);
+}
+.ws-cgroup.r-duplicates .ws-cic,
+.ws-cgroup.r-junk .ws-cic {
+  background: var(--danger-3);
+  color: var(--danger-11);
+}
+.ws-cgroup.r-unwrap .ws-cic,
+.ws-cgroup.r-unwrapped .ws-cic {
+  background: var(--warn-3);
+  color: var(--warn-11);
+}
+.ws-cgroup.r-versions .ws-cic {
+  background: var(--violet-3);
+  color: var(--violet-11);
+}
+.ws-cgroup.r-caches .ws-cic {
+  background: var(--ok-3);
+  color: var(--ok-11);
+}
+.ws-cgroup.off .ws-cic {
+  background: var(--surface-3);
+  color: var(--text-3);
+}
+.ws-cgroup-b {
+  padding: 0 4px 12px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ws-citem {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.ws-citem p {
+  margin: 2px 0 0;
+}
+.ws-citem .h {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.ws-citem .h b {
+  color: var(--text);
+  font-weight: 600;
+  min-width: 0;
+}
+.ws-citem.off {
+  opacity: 0.7;
+}
+.ws-citem .acts {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+}
+.ws-cops {
+  list-style: none;
+  margin: 6px 0 2px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.ws-cops li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ws-cops b {
+  color: var(--text);
+  font-weight: 600;
+}
+.ws-cgroup.photos .ws-cic {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.ws-suggest {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--claude) 55%, transparent);
+}
+
+/* ------------------------------------------------------------------ Notes for Claude */
+
+.ws-notes {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.ws-notes .ws-rail-h.big {
+  gap: 8px;
+}
+.ws-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.ws-nnote,
+.ws-nrev {
+  padding: 10px 12px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--e1);
+  font-size: 13px;
+}
+.ws-nnote .h,
+.ws-nrev .h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+}
+.ws-nnote .h code {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  min-width: 0;
+}
+.ws-nnote .h .ok {
+  color: var(--ok);
+  display: inline-flex;
+}
+.ws-nnote p,
+.ws-nrev p {
+  margin: 6px 0 0;
+  color: var(--text);
+  line-height: 1.45;
+}
+.ws-nnote.pending {
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  background: var(--surface-2);
+}
+.ws-nrev {
+  background: var(--claude-soft-2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--claude) 40%, transparent);
+}
+.ws-nrev .h b {
+  color: var(--claude-text);
+}
+.ws-nrev.you {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.ws-nrev.you .h b {
+  color: var(--text);
+}
+.ws-nwriting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--r-lg);
+  background: var(--claude-soft-2);
+  color: var(--claude-text);
+  font-size: 13px;
+}
+.ws-nwriting .ui-spin {
+  width: 12px;
+  height: 12px;
+  border-width: 1.5px;
+}
+.ws-ncompose {
+  margin: auto 12px 4px;
+  padding: 10px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.ws-ncompose textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 52px;
+  border: 0;
+  box-shadow: none;
+  padding: 2px 2px 6px;
+  background: none;
+}
+.ws-ncompose textarea:focus {
+  outline: none;
+}
+.ws-ncompose-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* ------------------------------------------------------------------ Apply and Done */
+
+.ws-applynum {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.ws-applynum b {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.ws-kind {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ws-kind.full > span:first-child {
+  color: var(--ok);
+}
+.ws-log {
+  list-style: none;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+.ws-log li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-2);
+}
+.ws-log li.done .ico,
+.ws-log li.already .ico {
+  color: var(--ok);
+}
+.ws-log li.skipped .ico {
+  color: var(--warn);
+}
+.ws-skipped {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--r-lg);
+  background: var(--warn-soft);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.ws-skipped > .ico {
+  color: var(--warn);
+  flex: none;
+  margin-top: 1px;
+}
+.ws-skipped code,
+.ws-skiplist code {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.ws-fill2 li {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.ws-fill2 li .ui-progress,
+.ws-fill2 li [role='progressbar'] {
+  flex: 0 0 100%;
+}
+.ws-fill2 li .ui-num {
+  color: var(--text-2);
+  font-weight: 550;
+}
+.ws-fill2 li.full .ui-num {
+  color: var(--ok);
+  font-weight: 650;
+}
+.ws-popcheck {
+  display: inline-flex;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+.ws-confirm {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.ws-skiplist {
+  margin: 0;
+  padding: 0 0 0 18px;
+  font-size: 13px;
+  color: var(--text-2);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ws-fcol-h > .ui-muted {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .ws-hint,
+  .ws-legend {
+    display: none;
+  }
+  .ws-urow {
+    grid-template-columns: 36px 1fr;
+  }
+  .ws-urow .why,
+  .ws-urow .ws-treat {
+    grid-column: 1 / 3;
+  }
+  .ws-urow .ws-treat {
+    justify-self: start;
+  }
+}
+/* Done: Before and After side by side, top-aligned, the arrow between them (mockup 14). */
+.ws-ba {
+  align-items: stretch;
+}
+.ws-ba > .ws-ba-arrow {
+  align-self: center;
+}
+
+/* Move to… (the twin of dragging a node onto a folder) */
+.ws-moveto {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ws-moveto button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  font: 500 14px/1.2 var(--font);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.ws-moveto button:hover,
+.ws-moveto button:focus-visible {
+  background: var(--accent-soft-2);
+}
+/* The phone's row above the files tree: the rail's two parts as sheets. */
+.ws-pfbar {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px 0;
+  overflow-x: auto;
+}
+.ws-pfbar .ui-btn {
+  flex: none;
+}
+@media (max-width: 760px) {
+  .ws-moveto button {
+    min-height: 48px;
+  }
+}
+
+/* The Structure tab (Claude-first wave 3, WP-C7): the recipe in words, its numbers, the alternatives. */
+.ws-structure {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px 16px;
+}
+.ws-st-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.ws-st-h .sp {
+  flex: 1;
+}
+.ws-st-words {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.ws-st-num {
+  margin: 6px 0 0;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ws-st-warn {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ws-st-samples {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ws-st-samples code {
+  font-size: 12px;
+  color: var(--text-2);
+  word-break: break-all;
+}
+.ws-structure .ws-rail-h {
+  padding: 4px 0 0;
+}

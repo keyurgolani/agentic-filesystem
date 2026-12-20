@@ -1,0 +1,99 @@
+{
+ "summary": "A synthetic household: statements from three banks, tax forms by year, a kitchen remodel, lab reports for four people, phone screenshots and forwards.",
+ "people": [
+  {
+   "id": "p1",
+   "label": "Alex (the owner)",
+   "evidence": [
+    "doc:1"
+   ],
+   "source": "owner"
+  },
+  {
+   "id": "p2",
+   "label": "Maya",
+   "role": "child",
+   "evidence": [
+    "doc:23"
+   ],
+   "source": "agent",
+   "confirm": true
+  }
+ ],
+ "entities": [
+  {
+   "id": "e:chase",
+   "type": "bank",
+   "name": "Chase",
+   "aliases": [
+    "JPMORGAN CHASE BANK, N.A."
+   ],
+   "domain": "Finance",
+   "items": 4,
+   "evidence": [
+    "doc:1"
+   ]
+  },
+  {
+   "id": "e:acme",
+   "type": "employer",
+   "name": "Acme",
+   "aliases": [
+    "Acme Corp"
+   ],
+   "domain": "Work",
+   "evidence": [
+    "doc:13"
+   ]
+  }
+ ],
+ "domains": {
+  "Finance": 0.6,
+  "Health": 0.15,
+  "Home": 0.25
+ },
+ "projects": [
+  {
+   "id": "pr1",
+   "name": "2025 Kitchen remodel",
+   "keywords": [
+    "cabinets"
+   ],
+   "evidence": [
+    "doc:17"
+   ]
+  }
+ ],
+ "patterns": [
+  {
+   "id": "P3",
+   "family": "documents",
+   "fit": 0.7,
+   "why": "statements, tax forms and lab reports across three domains"
+  }
+ ],
+ "sensitive_zones": [
+  {
+   "node": "n-health",
+   "why": "lab reports",
+   "count": 4
+  }
+ ],
+ "observations": [
+  {
+   "text": "The phone folder mixes app screens, chat forwards and screenshots of photos.",
+   "evidence": [
+    "sheet:1#1",
+    "sheet:1#25"
+   ]
+  }
+ ],
+ "open_questions": [
+  "q:screens-of-photos"
+ ],
+ "model": {
+  "provider": "claude-code",
+  "model": "sonnet",
+  "tier": "normal"
+ }
+}

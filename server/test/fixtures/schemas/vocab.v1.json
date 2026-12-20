@@ -1,0 +1,114 @@
+{
+ "valid": [
+  {
+   "scope": "o0123456789ab",
+   "facet": "doc_type",
+   "rev": 3,
+   "terms": [
+    {
+     "term": "tax.w2",
+     "label": "W-2",
+     "description": "A US wage and tax statement from an employer.",
+     "aliases": [
+      "Form W-2"
+     ],
+     "parent": "tax"
+    },
+    {
+     "term": "statement.bank",
+     "description": "A monthly bank account statement."
+    }
+   ]
+  },
+  {
+   "scope": "global",
+   "facet": "subject",
+   "terms": [
+    {
+     "term": "screen.chat",
+     "description": "A chat conversation on a screen."
+    }
+   ]
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "scope": "mine",
+    "facet": "doc_type",
+    "rev": 3,
+    "terms": [
+     {
+      "term": "tax.w2",
+      "label": "W-2",
+      "description": "A US wage and tax statement from an employer.",
+      "aliases": [
+       "Form W-2"
+      ],
+      "parent": "tax"
+     },
+     {
+      "term": "statement.bank",
+      "description": "A monthly bank account statement."
+     }
+    ]
+   },
+   "must be"
+  ],
+  [
+   {
+    "scope": "o0123456789ab",
+    "facet": "doc_type",
+    "rev": 3,
+    "terms": []
+   },
+   "at least 1"
+  ],
+  [
+   {
+    "scope": "o0123456789ab",
+    "facet": "doc_type",
+    "rev": 3,
+    "terms": [
+     {
+      "term": "tax.w2",
+      "label": "W-2",
+      "description": "x",
+      "aliases": [
+       "Form W-2"
+      ],
+      "parent": "tax"
+     },
+     {
+      "term": "statement.bank",
+      "description": "A monthly bank account statement."
+     }
+    ]
+   },
+   "too short"
+  ],
+  [
+   {
+    "scope": "o0123456789ab",
+    "facet": "doc_type",
+    "rev": 3,
+    "terms": [
+     {
+      "term": "Tax W2",
+      "label": "W-2",
+      "description": "A US wage and tax statement from an employer.",
+      "aliases": [
+       "Form W-2"
+      ],
+      "parent": "tax"
+     },
+     {
+      "term": "statement.bank",
+      "description": "A monthly bank account statement."
+     }
+    ]
+   },
+   "does not match"
+  ]
+ ]
+}

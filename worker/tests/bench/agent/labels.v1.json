@@ -1,0 +1,41 @@
+{
+ "batch": "b00000002",
+ "facet": "subject",
+ "model": {
+  "provider": "claude-code",
+  "model": "sonnet",
+  "tier": "normal"
+ },
+ "prompt_ver": "label@1",
+ "vocab_rev": 1,
+ "labels": [
+  {
+   "item": "#36",
+   "value": "screen.ui"
+  },
+  {
+   "item": "#37",
+   "value": "screen.ui"
+  },
+  {
+   "item": "#38",
+   "value": "screen.ui"
+  },
+  {
+   "item": "#70",
+   "value": "forward"
+  },
+  {
+   "item": "#71",
+   "value": "forward"
+  },
+  {
+   "item": "#72",
+   "value": "forward"
+  },
+  {
+   "item": "#82",
+   "value": "document"
+  }
+ ]
+}

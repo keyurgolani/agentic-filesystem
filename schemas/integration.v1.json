@@ -1,0 +1,206 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/integration.v1.json",
+ "title": "An integration as the API shows it (never a key)",
+ "type": "object",
+ "required": [
+  "id",
+  "kind",
+  "state"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9-]{0,60}$"
+  },
+  "kind": {
+   "type": "string"
+  },
+  "title": {
+   "type": "string"
+  },
+  "category": {
+   "type": "string"
+  },
+  "state": {
+   "enum": [
+    "found",
+    "enabled",
+    "needs_key",
+    "degraded",
+    "error",
+    "ignored"
+   ]
+  },
+  "found_by": {
+   "enum": [
+    "host-scan",
+    "net-probe",
+    "marker",
+    "mdns",
+    "admin",
+    "env"
+   ]
+  },
+  "base_url": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "trust": {
+   "enum": [
+    "read",
+    "metadata",
+    "write"
+   ]
+  },
+  "write_actions": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "rescan",
+     "send_to"
+    ]
+   }
+  },
+  "path_map": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "service": {
+      "type": "string"
+     },
+     "host": {
+      "type": "string"
+     },
+     "rw": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "owned_roots": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "host_path": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "accept_new": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "key": {
+   "type": "object",
+   "properties": {
+    "needed": {
+     "type": "boolean"
+    },
+    "set": {
+     "type": "boolean"
+    },
+    "set_at": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "last_used": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    }
+   }
+  },
+  "last_health": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "evidence": {
+   "type": "object"
+  },
+  "where": {
+   "enum": [
+    "local",
+    "network",
+    "cloud"
+   ],
+   "description": "local: on this machine without a service; network: a service you run; cloud: a vendor's service on the internet (only on its own hosts, over HTTPS)."
+  },
+  "protocol": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "offers": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "The capabilities the kind provides."
+  },
+  "status": {
+   "enum": [
+    "ready",
+    "planned"
+   ]
+  },
+  "data_leaves": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "In plain words, what leaves the machine when it is used."
+  },
+  "docs_url": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "pricing": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "licence": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "needs_address": {
+   "type": "boolean"
+  },
+  "suggested_models": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   },
+   "description": "The catalog's suggested model per capability (cloud kinds)."
+  },
+  "models": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "description": "The models the admin chose, and what each is for ({model: [capabilities]})."
+  }
+ }
+}

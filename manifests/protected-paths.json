@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "description": "Content protection, shared by the server (server/src/paths.js), the worker (worker/afs_worker/protect.py) and the agent guard hook (.claude/hooks/afs-guard.py). Names may be listed; content is never served, thumbnailed, summarized, embedded, sent to a model or an integration, or read by an agent. A path is protected when: it is under a prefix (plus AFS_PROTECTED and the app's own data folder); it is inside a dot-folder of a home folder (except the Trash); an ancestor folder is in dir_names or matches dir_words; its name is in dir_names, matches name_globs or name_regex, or the whole path matches path_globs; or its name matches name_words, unless its extension is in word_exempt_ext ('The Secret Life of Pets.mkv'). agent_name_allow is used by the hook only (the repo's .env.example), never by the app. Matching is case-insensitive.",
+  "prefixes": ["/root", "/etc"],
+  "home_dot_folders": true,
+  "home_dot_allow": "(^|/)(\\.local/share/Trash|\\.Trash-\\d+)(/|$)",
+  "dir_names": [".ssh", ".gnupg", ".aws", ".kube", ".docker", ".password-store", "secrets"],
+  "dir_words": "recovery|passwords?|passwd|2fa|two[-_ ]?factor|backup[-_ ]?codes?|credentials",
+  "name_globs": [".env", ".env.*", "*.env", "*.token", "*.key", "*.pem", "*.p12", "*.pfx", "*.kdbx", "*.gpg", "*.ovpn", "*.keychain", "*.1pux", "*.opvault",
+                 "id_rsa*", "id_ed25519*", "id_ecdsa*", "id_dsa*", "*credentials*", ".netrc", ".pgpass", ".git-credentials", "*.credentials.json",
+                 "*recovery*code*", "*backup*code*", "*2fa*", "*password*export*", "*passwords*.csv", "*bitwarden*export*", "*lastpass*export*"],
+  "name_regex": ["^\\.env", "\\.env$", "\\.env\\.", "\\.(key|pem|p12|pfx|kdbx|jks|keystore|gpg|ovpn|asc|token|keychain|keychain-db|1pux|opvault)$",
+                 "^id_", "credentials", "^\\.(netrc|npmrc|pypirc|pgpass|git-credentials|htpasswd)$", "\\.(db|sqlite|sqlite3|db-wal|db-shm)$"],
+  "name_words": "token|secret|password|passwd|api[-_ ]?key|recovery|2fa|two[-_ ]?factor|backup[-_ ]?codes?",
+  "word_exempt_ext": ["mov", "mp4", "m4v", "3gp", "avi", "mkv", "mts", "m2ts", "webm", "mp3", "flac", "m4a", "m4b", "aac", "ogg", "opus", "wav"],
+  "path_globs": ["*/data/server/secrets/*", "*/data/runner/runner.token", "*/data/worker/worker.token", "*/.claude/.credentials.json", "/etc/shadow", "/root/*"],
+  "agent_name_allow": [".env.example", "*.env.example"],
+  "sensitive": {
+    "description": "The sensitive tier (ATTRIBUTES.md section 8, DECISIONS 2), between protected and normal: read locally like any file (filed by local rules and models), never shown to an agent below Deep consent, and then only as redacted text, never as an image; no first-page thumbnail. Recall over precision: when unsure, an item is sensitive. A path is sensitive when a folder above it matches dir_words, or its name matches name_words; its content makes it sensitive too (worker: a doc type in doc_types, an unredactable identifier, more than max_identifiers identifiers on the first pages). A folder matching local_only_dir_words is Local only: an agent sees nothing of it, not even names beyond a count.",
+    "dir_words": "(^|[^a-z])(immigration|passports?|visas?|green[-_ ]?cards?|identity|id[-_ ]?cards?|aadhaa?r|medical|health[-_ ]?records?|prescriptions?|lab[-_ ]?reports?|court|legal|lawsuit|divorce|wills?|estate[-_ ]?planning|school[-_ ]?records?|report[-_ ]?cards?|transcripts?|marksheets?|bank[-_ ]?statements?)([^a-z]|$)",
+    "name_words": "(^|[^a-z])(passport|visa|aadhaa?r|pan[-_ ]?card|driver'?s?[-_ ]?licen[cs]e|driving[-_ ]?licen[cs]e|birth[-_ ]?certificate|marriage[-_ ]?certificate|death[-_ ]?certificate|ssn|social[-_ ]?security|green[-_ ]?card|i-?797|i-?20|i-?94|ead|naturali[sz]ation|lab[-_ ]?(report|results?)|prescription|discharge|diagnosis|medical|radiology|mri|x-?ray|report[-_ ]?card|transcript|marksheet|court[-_ ]?(order|filing|papers?|summons|notice|documents?)|affidavit|subpoena|power[-_ ]?of[-_ ]?attorney|last[-_ ]?will|testament|bank[-_ ]?statement|account[-_ ]?statement|card[-_ ]?statement)([^a-z]|$)",
+    "local_only_dir_words": "(^|[^a-z])(adult|nsfw|xxx|porn|intimate|boudoir|nudes?)([^a-z]|$)",
+    "doc_types": ["identity.*", "health.*", "legal.court", "legal.will", "legal.poa", "education.records", "finance.statement"],
+    "max_identifiers": 2
+  }
+}

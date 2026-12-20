@@ -1,0 +1,53 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/job.v1.json",
+ "title": "A unified job (worker jobs.db).",
+ "type": "object",
+ "required": [
+  "id",
+  "type",
+  "status",
+  "resource"
+ ],
+ "properties": {
+  "id": {
+   "type": "integer"
+  },
+  "type": {
+   "enum": [
+    "photos.analyze",
+    "files.analyze",
+    "summaries.run",
+    "embeddings.shadow",
+    "embeddings.reembed",
+    "tools.install"
+   ]
+  },
+  "status": {
+   "enum": [
+    "queued",
+    "running",
+    "paused",
+    "cancelled",
+    "done",
+    "error"
+   ]
+  },
+  "resource": {
+   "enum": [
+    "io",
+    "cpu",
+    "gpu"
+   ]
+  },
+  "spec": {},
+  "progress": {},
+  "checkpoint": {},
+  "attempts": {
+   "type": "integer"
+  },
+  "user_id": {
+   "type": "string"
+  }
+ }
+}

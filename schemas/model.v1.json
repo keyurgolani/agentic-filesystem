@@ -1,0 +1,79 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/model.v1.json",
+ "title": "A model in the catalog (manifests/models.json entry): files pinned by repo@commit, path, size and sha256.",
+ "type": "object",
+ "required": [
+  "id",
+  "provider",
+  "repo",
+  "revision",
+  "files",
+  "licence",
+  "unlocks"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "title": {
+   "type": "string"
+  },
+  "provider": {
+   "type": "string"
+  },
+  "repo": {
+   "type": "string"
+  },
+  "revision": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{40}$"
+  },
+  "licence": {
+   "type": "string"
+  },
+  "unlocks": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "device": {
+   "enum": [
+    "cpu",
+    "cuda"
+   ]
+  },
+  "vram_mb": {
+   "type": "integer"
+  },
+  "files": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "path",
+     "size",
+     "sha256"
+    ],
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "role": {
+      "type": "string"
+     },
+     "size": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    }
+   }
+  }
+ }
+}

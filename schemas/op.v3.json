@@ -1,0 +1,88 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/op.v3.json",
+ "title": "One plan operation (version 3)",
+ "type": "object",
+ "required": [
+  "op"
+ ],
+ "additionalProperties": true,
+ "properties": {
+  "op": {
+   "enum": [
+    "mkdir",
+    "move",
+    "rename",
+    "recycle"
+   ]
+  },
+  "src": {
+   "type": "string",
+   "pattern": "^/",
+   "maxLength": 4096
+  },
+  "dst": {
+   "type": "string",
+   "pattern": "^/",
+   "maxLength": 4096
+  },
+  "path": {
+   "type": "string",
+   "pattern": "^/",
+   "maxLength": 4096
+  },
+  "bundle": {
+   "type": [
+    "string",
+    "integer",
+    "null"
+   ]
+  },
+  "unit": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "card": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "group": {
+   "type": [
+    "string",
+    "integer",
+    "null"
+   ]
+  },
+  "reason": {
+   "type": "string",
+   "maxLength": 500
+  },
+  "category": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "pre": {
+   "type": "object",
+   "properties": {
+    "size": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mtime_ms": {
+     "type": "integer"
+    },
+    "sha1": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{40}$"
+    }
+   },
+   "additionalProperties": false
+  }
+ }
+}

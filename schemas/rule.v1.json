@@ -1,0 +1,114 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/rule.v1.json",
+ "title": "A learned rule (ARCHITECTURE §7.10, shaped like tfeldmann/organize)",
+ "description": "Rules only shape suggestion cards; they never apply ops. Precedence: explicit folder rules beat explicit global rules, which beat inferred rules. Every card cites the rules that shaped it, with Forget. A dismissal is a negative rule keyed by member signature (Jaccard >= 0.8 keeps a changed card dismissed).",
+ "type": "object",
+ "required": [
+  "id",
+  "kind",
+  "name",
+  "locations",
+  "provenance",
+  "enabled"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "id": {
+   "type": [
+    "string",
+    "integer"
+   ]
+  },
+  "name": {
+   "type": "string",
+   "maxLength": 400
+  },
+  "kind": {
+   "enum": [
+    "filing",
+    "keeper_prefer",
+    "scope_policy",
+    "dismiss",
+    "naming",
+    "grouping",
+    "choice",
+    "exclude",
+    "order"
+   ]
+  },
+  "organizer": {
+   "enum": [
+    "files",
+    "photos",
+    "*"
+   ]
+  },
+  "locations": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^/"
+   },
+   "description": "path prefixes; [] = global"
+  },
+  "subfolders": {
+   "type": "boolean"
+  },
+  "targets": {
+   "enum": [
+    "files",
+    "dirs"
+   ]
+  },
+  "filter_mode": {
+   "enum": [
+    "all",
+    "any",
+    "none"
+   ]
+  },
+  "filters": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  },
+  "actions": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "description": "proposals only; never executed directly"
+  },
+  "decision": {},
+  "key": {
+   "type": "string",
+   "description": "the store's key (scope, choice:<card>, exclude:<card>, pattern, prefer, usual:<card>, dismiss:<card>)"
+  },
+  "provenance": {
+   "type": "object",
+   "required": [
+    "source",
+    "explicit"
+   ],
+   "properties": {
+    "source": {
+     "type": "string"
+    },
+    "at": {
+     "type": "integer"
+    },
+    "explicit": {
+     "type": "boolean"
+    },
+    "user_id": {
+     "type": "string"
+    }
+   }
+  },
+  "enabled": {
+   "type": "boolean"
+  }
+ }
+}

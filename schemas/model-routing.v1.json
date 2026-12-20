@@ -1,0 +1,141 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/model-routing.v1.json",
+ "title": "How work is routed to a difficulty tier, and a tier to a model (DECISIONS 5).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "kinds",
+  "escalate"
+ ],
+ "properties": {
+  "provider": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{1,40}$"
+  },
+  "kinds": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "the starting tier per task kind",
+   "properties": {
+    "profile": {
+     "enum": [
+      "easy",
+      "normal",
+      "hard"
+     ],
+     "description": "Difficulty tier (model-routing.v1): easy = bulk checks (Haiku-class), normal = judgment (Sonnet-class), hard = the hardest calls (Opus-class)."
+    },
+    "structure": {
+     "enum": [
+      "easy",
+      "normal",
+      "hard"
+     ],
+     "description": "Difficulty tier (model-routing.v1): easy = bulk checks (Haiku-class), normal = judgment (Sonnet-class), hard = the hardest calls (Opus-class)."
+    },
+    "label": {
+     "enum": [
+      "easy",
+      "normal",
+      "hard"
+     ],
+     "description": "Difficulty tier (model-routing.v1): easy = bulk checks (Haiku-class), normal = judgment (Sonnet-class), hard = the hardest calls (Opus-class)."
+    },
+    "review": {
+     "enum": [
+      "easy",
+      "normal",
+      "hard"
+     ],
+     "description": "Difficulty tier (model-routing.v1): easy = bulk checks (Haiku-class), normal = judgment (Sonnet-class), hard = the hardest calls (Opus-class)."
+    },
+    "audit": {
+     "enum": [
+      "easy",
+      "normal",
+      "hard"
+     ],
+     "description": "Difficulty tier (model-routing.v1): easy = bulk checks (Haiku-class), normal = judgment (Sonnet-class), hard = the hardest calls (Opus-class)."
+    },
+    "narrative": {
+     "enum": [
+      "easy",
+      "normal",
+      "hard"
+     ],
+     "description": "Difficulty tier (model-routing.v1): easy = bulk checks (Haiku-class), normal = judgment (Sonnet-class), hard = the hardest calls (Opus-class)."
+    },
+    "revise": {
+     "enum": [
+      "easy",
+      "normal",
+      "hard"
+     ],
+     "description": "Difficulty tier (model-routing.v1): easy = bulk checks (Haiku-class), normal = judgment (Sonnet-class), hard = the hardest calls (Opus-class)."
+    }
+   }
+  },
+  "escalate": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "measured difficulty moves a task (or its items) up a tier",
+   "properties": {
+    "agreement_below": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "margin_below": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "impact_over": {
+     "type": "number",
+     "minimum": 0
+    },
+    "sensitive_borderline": {
+     "enum": [
+      "hard"
+     ]
+    },
+    "structure_items_over": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "the final structure proposal for a library this big is hard"
+    },
+    "disagreement": {
+     "enum": [
+      "hard"
+     ]
+    }
+   }
+  },
+  "easy_gate": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "easy is used only once it passes the owner's labelled-image test as well as normal does",
+   "properties": {
+    "set": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "max_drop": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "passed": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "fallback": {
+     "const": "normal"
+    }
+   }
+  }
+ }
+}

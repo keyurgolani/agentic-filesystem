@@ -1,0 +1,243 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/agent-provider.v1.json",
+ "title": "A background agent the app can hand work to, with what it can do (agent-neutral; Claude Code is the default).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "title",
+  "capabilities",
+  "tiers"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{1,40}$",
+   "description": "claude-code (default), codex, opencode, antigravity, gemini-cli, ..."
+  },
+  "title": {
+   "type": "string",
+   "maxLength": 60
+  },
+  "default": {
+   "type": "boolean"
+  },
+  "capabilities": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "vision",
+    "structured_output"
+   ],
+   "properties": {
+    "vision": {
+     "type": "boolean",
+     "description": "it can look at images (contact sheets); without it, sheet tasks go to a provider that can or wait"
+    },
+    "structured_output": {
+     "type": "boolean",
+     "description": "it reliably returns schema-checked JSON (every contribution is one)"
+    },
+    "tools": {
+     "type": "array",
+     "maxItems": 20,
+     "items": {
+      "enum": [
+       "bash_afs",
+       "read",
+       "grep",
+       "glob",
+       "skill"
+      ]
+     }
+    },
+    "max_images_per_turn": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "context_tokens": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "prompt_cache": {
+     "type": "boolean"
+    }
+   }
+  },
+  "tiers": {
+   "type": "object",
+   "additionalProperties": false,
+   "minProperties": 1,
+   "properties": {
+    "easy": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "model"
+     ],
+     "properties": {
+      "model": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "usd_in_per_mtok": {
+       "type": "number",
+       "minimum": 0
+      },
+      "usd_out_per_mtok": {
+       "type": "number",
+       "minimum": 0
+      },
+      "usd_cache_read_per_mtok": {
+       "type": "number",
+       "minimum": 0
+      },
+      "gate": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "name": {
+         "type": "string",
+         "maxLength": 60
+        },
+        "passed": {
+         "type": [
+          "boolean",
+          "null"
+         ]
+        },
+        "at": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "report": {
+         "type": [
+          "object",
+          "null"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "normal": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "model"
+     ],
+     "properties": {
+      "model": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "usd_in_per_mtok": {
+       "type": "number",
+       "minimum": 0
+      },
+      "usd_out_per_mtok": {
+       "type": "number",
+       "minimum": 0
+      },
+      "usd_cache_read_per_mtok": {
+       "type": "number",
+       "minimum": 0
+      },
+      "gate": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "name": {
+         "type": "string",
+         "maxLength": 60
+        },
+        "passed": {
+         "type": [
+          "boolean",
+          "null"
+         ]
+        },
+        "at": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "report": {
+         "type": [
+          "object",
+          "null"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "hard": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "model"
+     ],
+     "properties": {
+      "model": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "usd_in_per_mtok": {
+       "type": "number",
+       "minimum": 0
+      },
+      "usd_out_per_mtok": {
+       "type": "number",
+       "minimum": 0
+      },
+      "usd_cache_read_per_mtok": {
+       "type": "number",
+       "minimum": 0
+      },
+      "gate": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "name": {
+         "type": "string",
+         "maxLength": 60
+        },
+        "passed": {
+         "type": [
+          "boolean",
+          "null"
+         ]
+        },
+        "at": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "report": {
+         "type": [
+          "object",
+          "null"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "terms": {
+   "type": "string",
+   "maxLength": 300,
+   "description": "the one-line account-terms notice for the consent card"
+  }
+ }
+}

@@ -1,0 +1,189 @@
+#!/usr/bin/env node
+// Agentic Filesystem request listener for a Claude session (use it as a Monitor).
+// Prints exactly one line per user message offered to this session:
+//   AFS thread=<id> msg=<id> kind=<action type> items=<n> [plan=<id>] [org=<id> rev=<n>] [task=<id> task_kind=<k> level=<l>]
+//       [request=<c…> choice=<once|folder|deny>] text="<first 160 chars>"
+// plus "AFS-WARN server unreachable" once per outage and "AFS-OK connected" when the connection
+// returns after one. Started as agent-listen (the phase 1 name) or with --legacy-prefix, the
+// prefix is NASB, for one release. Nothing else goes to stdout; details go to stderr. Reconnects
+// forever (backoff 2 s -> 30 s).
+// kind is the action type: chat, move, copy, rename, mkdir, trash, organize, summarize, apply_plan, answer
+// (the owner's answer to a question asked with `afs ask`), revise (the Revise button of an organization: read it
+// with `afs org show <org>`, post revision <rev> with `afs org revise <org> …`), or agent_task (a task of an
+// organization's work queue, with task=<id> task_kind=<profile|…> level=<consent>: `afs task show <task>`), or consent
+// (the owner's answer to a consent card in a conversation, with request=<c…> choice=once|folder|deny: `afs chat consent
+// show <request>`; once: `afs read <item> --thread <t>`).
+//
+// Leases (API v1): the server offers a message to the thread's lease holder, else to interactive
+// sessions first and to the background runner only after agent.interactive_grace_s. Before printing
+// a line this listener claims the thread's lease (POST /api/v1/agent/leases) and caches the token, so
+// `afs reply` carries it; a thread another agent holds is skipped (stderr says so). --no-claim prints
+// every offer without claiming. --mode interactive (default) | runner.
+// Agent tasks (kind=agent_task) are the background runner's: by default this listener neither receives nor claims
+// them (the server offers them to the runner at once). --agent-tasks opts in: the stream asks for them
+// (?agent_tasks=1) and they are claimed and printed like any request, after which you serve them yourself.
+// Env: AFS_HOME (the deployment folder; default: the folder above the bin/ link), AFS_URL or NASB_URL.
+// Token: the deployment's data/server/secrets/agent.token (data/agent.token before the data split).
+'use strict';
+const path = require('node:path');
+const fs = require('node:fs');
+const common = require(path.join(__dirname, '..', 'lib', 'afs-common.js'));
+
+const { BASE, DATA } = common.setup(process.argv[1]);
+const IDLE_MS = 45_000; // the server pings every 15 s
+const argv = process.argv.slice(2);
+const opt = (name) => {
+  const i = argv.indexOf(name);
+  if (i >= 0) return argv[i + 1];
+  const p = argv.find((a) => a.startsWith(name + '='));
+  return p ? p.slice(name.length + 1) : null;
+};
+const MODE = opt('--mode') === 'runner' ? 'runner' : 'interactive';
+const CLAIM = !argv.includes('--no-claim');
+const AGENT_TASKS = argv.includes('--agent-tasks');
+// Line prefix: AFS; NASB (phase 1) when started as agent-listen or with --legacy-prefix, for one release.
+const LEGACY = argv.includes('--legacy-prefix') || path.basename(process.argv[1] || '') === 'agent-listen';
+const PREFIX = LEGACY ? 'NASB' : 'AFS';
+const AGENT = common.agentId(BASE, MODE);
+const leases = common.leaseCache(BASE);
+
+let outage = false;
+let backoff = 2000;
+let v1 = true;
+const out = (line) => process.stdout.write(line + '\n');
+const err = (line) => process.stderr.write(`[${LEGACY ? 'agent-listen' : 'afs-listen'} ${new Date().toISOString()}] ${line}\n`);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Looked up on every connect: the data split moves the token while this keeps running.
+const readToken = () => fs.readFileSync(common.tokenFile(DATA), 'utf8').trim();
+
+function quote(s) {
+  const flat = String(s ?? '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  const cut = [...flat].slice(0, 160).join('');
+  return '"' + cut.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+}
+
+async function claim(thread, token) {
+  if (!CLAIM || !v1) return true;
+  try {
+    const r = await fetch(BASE + '/api/v1/agent/leases', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: JSON.stringify({ thread_id: thread, agent_id: AGENT }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (r.status === 404) return true; // a server without leases
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 409) {
+      err(`thread ${thread} is held by the ${d.holder_mode ?? 'other'} agent; skipped`);
+      return false;
+    }
+    if (r.ok && d.lease) leases.set(thread, { token: d.lease.token, agent_id: AGENT });
+    return true;
+  } catch (e) {
+    err(`lease claim for thread ${thread} failed (${e.message}); printing anyway`);
+    return true;
+  }
+}
+
+async function onEvent(ev, token) {
+  if (ev.type === 'lease.changed' && ev.thread_id != null) {
+    const mine = leases.get(ev.thread_id);
+    if (mine && mine.token !== ev.token) leases.del(ev.thread_id);
+    return;
+  }
+  if (ev.type !== 'message' || !ev.message) return;
+  const m = ev.message;
+  const kind = (m.action && m.action.type) || 'chat';
+  // Without --agent-tasks an agent task is the runner's: never claimed here (an older server may still send one).
+  if (kind === 'agent_task' && !AGENT_TASKS) {
+    err(`thread ${m.thread_id}: agent task ${m.action.task ?? ''} left to the background agent (--agent-tasks serves them here)`);
+    return;
+  }
+  if (!(await claim(m.thread_id, token))) return;
+  const items = Array.isArray(m.selection) ? m.selection.length : 0;
+  const plan = m.action && m.action.plan ? ` plan=${m.action.plan}` : '';
+  // kind=revise (WP-R1): the app's Revise button; org=<organization> rev=<the revision to write>.
+  const org = m.action && m.action.organization ? ` org=${m.action.organization}${m.action.revision ? ` rev=${m.action.revision}` : ''}` : '';
+  // kind=agent_task (Claude-first wave 2): a task of an organization's work queue; read it with `afs task show <task>`.
+  const task = kind === 'agent_task' && /^t[0-9a-f]{12}$/.test(m.action.task || '') ? ` task=${m.action.task} task_kind=${m.action.kind}${m.action.level ? ` level=${m.action.level}` : ''}` : '';
+  // kind=consent (wave 4, DECISIONS 9): the owner answered a consent card (afs chat consent request): request=<c…>
+  // choice=once|folder|deny. once: read those items now (afs read <item> --thread <t>, afs chat sheet); folder: the folder is
+  // at Samples; deny: answer without the content.
+  const consent = kind === 'consent' && /^c[0-9a-f]{10}$/.test(m.action.request || '') && /^(once|folder|deny)$/.test(m.action.choice || '') ? ` request=${m.action.request} choice=${m.action.choice}` : '';
+  out(`${PREFIX} thread=${m.thread_id} msg=${m.id} kind=${kind} items=${items}${plan}${org}${task}${consent} text=${quote(m.text)}`);
+}
+
+async function connectOnce() {
+  const ctrl = new AbortController();
+  let idle;
+  const arm = () => {
+    clearTimeout(idle);
+    idle = setTimeout(() => ctrl.abort(new Error('stream idle')), IDLE_MS);
+  };
+  let res;
+  const token = readToken();
+  const url = v1 ? `${BASE}/api/v1/agent/stream?mode=${MODE}&agent=${encodeURIComponent(AGENT)}${AGENT_TASKS ? '&agent_tasks=1' : ''}` : `${BASE}/api/agent/stream`;
+  try {
+    res = await fetch(url, { headers: { authorization: 'Bearer ' + token, accept: 'application/x-ndjson' }, signal: ctrl.signal });
+  } catch (e) {
+    throw new Error('connect failed: ' + (e.cause?.code || e.message));
+  }
+  if (res.status === 404 && v1) {
+    v1 = false; // a phase 1/2 server: the old stream, no leases
+    err('server has no API v1; using the phase 1 stream');
+    return;
+  }
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (outage) out(`${PREFIX}-OK connected`);
+  outage = false;
+  backoff = 2000;
+  err(`connected (${v1 ? `v1, mode ${MODE}, agent ${AGENT}` : 'phase 1 stream'})`);
+  arm();
+  const decoder = new TextDecoder();
+  let buf = '';
+  try {
+    for await (const chunk of res.body) {
+      arm();
+      buf += decoder.decode(chunk, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim();
+        buf = buf.slice(i + 1);
+        if (!line) continue;
+        try {
+          await onEvent(JSON.parse(line), token);
+        } catch (e) {
+          err('bad line: ' + e.message);
+        }
+      }
+    }
+  } finally {
+    clearTimeout(idle);
+  }
+  err('stream ended');
+}
+
+async function main() {
+  for (;;) {
+    let failedToConnect = false;
+    try {
+      await connectOnce();
+    } catch (e) {
+      failedToConnect = /connect failed|HTTP|ENOENT|EACCES/.test(e.message) || e.code === 'ENOENT';
+      err(e.message);
+    }
+    if (failedToConnect) {
+      if (!outage) out(`${PREFIX}-WARN server unreachable`);
+      outage = true;
+      await sleep(backoff);
+      backoff = Math.min(backoff * 2, 30_000);
+    } else {
+      // A stream that was up and then dropped: retry quickly.
+      await sleep(2000);
+    }
+  }
+}
+
+process.on('SIGTERM', () => process.exit(0));
+process.on('SIGINT', () => process.exit(0));
+main();

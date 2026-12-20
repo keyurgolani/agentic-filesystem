@@ -1,0 +1,118 @@
+Agentic Filesystem
+Copyright 2026 The Agentic Filesystem developers
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository contains only this project's own source code. The third-party software below is fetched when
+you build the images (npm, PyPI, Debian/Alpine packages, base images) or, for models and tools, downloaded at
+runtime only after an admin approves it in the app (Settings -> Tools), from the sources pinned in manifests/.
+Each keeps its own licence; this file lists them so you can meet their terms when you redistribute a build.
+
+==========================================================================================================
+1. Web app image (server/Dockerfile: node:24-alpine)
+==========================================================================================================
+Server dependencies (server/package-lock.json):
+  sharp 0.35                          Apache-2.0
+  @img/sharp-<platform> 0.35          Apache-2.0
+  @img/sharp-libvips-<platform> 1.3   LGPL-3.0-or-later (prebuilt libvips; source: https://github.com/lovell/sharp-libvips)
+  @img/colour                         MIT
+  detect-libc                         Apache-2.0
+  semver                              ISC
+  @emnapi/runtime (optional)          MIT
+  tslib (optional)                    0BSD
+
+Browser bundle (web/package-lock.json; built by Vite into the image):
+  react, react-dom, scheduler 19      MIT
+  @tanstack/react-virtual,
+  @tanstack/virtual-core              MIT
+  dompurify                           MPL-2.0 OR Apache-2.0 (used under Apache-2.0)
+  marked                              MIT
+  motion, framer-motion, motion-dom,
+  motion-utils                        MIT (Motion for React; animation features load lazily)
+  tslib                               0BSD
+  @fontsource-variable/inter          OFL-1.1 (Inter, by The Inter Project Authors)
+  @fontsource-variable/jetbrains-mono OFL-1.1 (JetBrains Mono, by The JetBrains Mono Project Authors)
+  Phosphor Icons                      MIT (Copyright (c) 2023 Phosphor Icons; @phosphor-icons/core 2.1.1. The icon
+                                      paths are copied into web/src/icons.gen.ts by scripts/icons.mjs; the package is a
+                                      build-time dependency only)
+  Simple Icons                        CC0-1.0 (simple-icons 16.37.0; service marks copied into
+                                      web/src/ui/servicemarks.gen.ts by scripts/icons.mjs). The marks themselves remain
+                                      trademarks of their owners and are shown only to identify each service in
+                                      Settings -> Connections; no endorsement is implied.
+
+Build and test tools only (not shipped): typescript (Apache-2.0), vite (MIT), @vitejs/plugin-react (MIT), @types/* (MIT),
+axe-core (MPL-2.0; the accessibility checks in scripts/ui/axe.mjs), @phosphor-icons/core (MIT) and simple-icons (CC0-1.0)
+(the sources of the generated icon files above).
+
+==========================================================================================================
+2. Worker image (worker/Dockerfile: ghcr.io/astral-sh/uv:python3.12-bookworm-slim)
+==========================================================================================================
+Python packages (worker/requirements/*.txt, pinned by hash):
+  numpy                     BSD-3-Clause (wheels bundle OpenBLAS, BSD-3-Clause, and the GCC runtime
+                            libraries, GPL-3.0 with the GCC Runtime Library Exception)
+  scipy                     BSD-3-Clause
+  scikit-learn              BSD-3-Clause
+  joblib, threadpoolctl     BSD-3-Clause
+  pillow                    MIT-CMU (HPND)
+  pyvips                    MIT
+  ImageHash                 BSD-2-Clause
+  PyWavelets                MIT AND BSD-3-Clause
+  cffi                      MIT-0
+  pycparser                 BSD-3-Clause
+  cloudpickle               BSD-3-Clause
+  onnxruntime 1.32          MIT
+  onnxruntime-gpu 1.32      MIT (gpu target only)
+  opencv-python-headless 5  Apache-2.0 (the wheel bundles third-party libraries listed in its own LICENSE-3RD-PARTY)
+  tokenizers                Apache-2.0
+  huggingface_hub, hf-xet   Apache-2.0
+  flatbuffers               Apache-2.0
+  protobuf                  BSD-3-Clause
+  packaging                 Apache-2.0 OR BSD-2-Clause
+  anyio, h11, filelock,
+  truststore                MIT
+  click, fsspec, idna       BSD-3-Clause
+  httpx2, httpcore2         BSD-3-Clause
+  PyYAML                    MIT
+  tqdm                      MPL-2.0 AND MIT
+  typing_extensions         PSF-2.0
+  nvidia-cublas, nvidia-cuda-nvrtc, nvidia-cuda-runtime, nvidia-cudnn-cu13, nvidia-cufft, nvidia-curand,
+  nvidia-nvjitlink          NVIDIA proprietary licences (gpu target only; installed from PyPI at build time.
+                            Read NVIDIA's terms before you redistribute a gpu image.)
+
+Debian packages: libvips42 (LGPL-2.1-or-later), libheif1 (LGPL-3.0-or-later), libde265-0 (LGPL-3.0-or-later),
+libimage-exiftool-perl (Artistic-1.0 OR GPL-1.0-or-later), poppler-utils (GPL-2.0-only OR GPL-3.0-only),
+tini (MIT), plus the base image's Debian and Python (PSF-2.0) packages and uv (MIT OR Apache-2.0).
+
+==========================================================================================================
+3. Applier image (applier/Dockerfile: python:3.12-alpine)
+==========================================================================================================
+The applier is Python standard library only. The base image carries Python (PSF-2.0) and Alpine packages.
+
+==========================================================================================================
+4. Background agent image (runner/Dockerfile: node:24-bookworm-slim; optional, profile "agent")
+==========================================================================================================
+Claude Code is installed at build time from Anthropic's signed apt repository. It is Anthropic's software,
+used under Anthropic's terms (https://www.anthropic.com/legal); this repository does not include or
+redistribute it. Debian packages: ca-certificates, python3 (PSF-2.0), tini (MIT); curl and gnupg are
+removed after the key check.
+
+==========================================================================================================
+5. Models and tools downloaded at runtime (only after the admin's consent; never in this repository)
+==========================================================================================================
+  SigLIP 2 So400m/16-384 and Base/16-256 (google/siglip2-*; the ONNX exports by onnx-community)
+      Apache-2.0 (the base models' licence; the export cards name none and are assumed to inherit it)
+  YuNet face detector 2023-03 (OpenCV Zoo, opencv/face_detection_yunet)        MIT
+  SFace face recogniser 2021-12 (OpenCV Zoo, opencv/face_recognition_sface)    Apache-2.0
+  FFmpeg 8.1.3, the LGPL build from FFmpeg-Builds (https://github.com/FFmpeg-Builds/FFmpeg-Builds)
+      LGPL-2.1-or-later. It is downloaded as a separate program into data/tools and run as a subprocess;
+      this app does not link it. Its source is published by FFmpeg (https://ffmpeg.org) and FFmpeg-Builds.
+
+==========================================================================================================
+6. Optional services the app can use (never installed or distributed by this app)
+==========================================================================================================
+  Immich machine learning: when the admin enables an existing Immich ML service, photos may use its models.
+      Its face models (InsightFace antelopev2) are licensed for non-commercial research only; the app shows
+      this notice before Immich faces or names are turned on. Immich itself is AGPL-3.0.
+  Ollama and other local model servers, torrent clients, media servers, Syncthing, Paperless-ngx, Apache Tika,
+  Docling and Gotenberg are separate programs under their own licences; the app only talks to them over HTTP
+  when the admin enables them.

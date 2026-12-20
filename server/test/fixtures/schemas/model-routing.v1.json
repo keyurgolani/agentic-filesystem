@@ -1,0 +1,115 @@
+{
+ "valid": [
+  {
+   "provider": "claude-code",
+   "kinds": {
+    "profile": "normal",
+    "structure": "normal",
+    "label": "easy",
+    "review": "easy",
+    "audit": "easy",
+    "narrative": "normal",
+    "revise": "normal"
+   },
+   "escalate": {
+    "agreement_below": 0.7,
+    "margin_below": 0.1,
+    "impact_over": 20,
+    "sensitive_borderline": "hard",
+    "structure_items_over": 20000,
+    "disagreement": "hard"
+   },
+   "easy_gate": {
+    "set": "labelled-screenshots",
+    "max_drop": 0.0,
+    "passed": null,
+    "fallback": "normal"
+   }
+  },
+  {
+   "kinds": {},
+   "escalate": {}
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "provider": "claude-code",
+    "kinds": {
+     "profile": "normal",
+     "structure": "normal",
+     "label": "haiku",
+     "review": "easy",
+     "audit": "easy",
+     "narrative": "normal",
+     "revise": "normal"
+    },
+    "escalate": {
+     "agreement_below": 0.7,
+     "margin_below": 0.1,
+     "impact_over": 20,
+     "sensitive_borderline": "hard",
+     "structure_items_over": 20000,
+     "disagreement": "hard"
+    },
+    "easy_gate": {
+     "set": "labelled-screenshots",
+     "max_drop": 0.0,
+     "passed": null,
+     "fallback": "normal"
+    }
+   },
+   "one of"
+  ],
+  [
+   {
+    "provider": "claude-code",
+    "kinds": {
+     "profile": "normal",
+     "structure": "normal",
+     "label": "easy",
+     "review": "easy",
+     "audit": "easy",
+     "narrative": "normal",
+     "revise": "normal"
+    },
+    "easy_gate": {
+     "set": "labelled-screenshots",
+     "max_drop": 0.0,
+     "passed": null,
+     "fallback": "normal"
+    }
+   },
+   "required"
+  ],
+  [
+   {
+    "provider": "claude-code",
+    "kinds": {
+     "profile": "normal",
+     "structure": "normal",
+     "label": "easy",
+     "review": "easy",
+     "audit": "easy",
+     "narrative": "normal",
+     "revise": "normal"
+    },
+    "escalate": {
+     "agreement_below": 0.7,
+     "margin_below": 0.1,
+     "impact_over": 20,
+     "sensitive_borderline": "hard",
+     "structure_items_over": 20000,
+     "disagreement": "hard"
+    },
+    "easy_gate": {
+     "set": "labelled-screenshots",
+     "max_drop": 0.0,
+     "passed": null,
+     "fallback": "easy"
+    }
+   },
+   "must be"
+  ]
+ ]
+}

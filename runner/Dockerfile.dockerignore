@@ -1,0 +1,14 @@
+**
+!CLAUDE.md
+!AGENTS.md
+!.claude/settings.json
+!.claude/hooks/afs-guard.py
+!.claude/skills/**
+!manifests/**
+!cli/**
+!runner/bin/**
+!runner/lib/**
+!runner/agents/**
+!worker/afs_worker/protect.py
+!runner/prompt/**
+!runner/settings/**

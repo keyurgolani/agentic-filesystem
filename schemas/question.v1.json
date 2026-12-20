@@ -1,0 +1,58 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/question.v1.json",
+ "title": "A question card on the question stack.",
+ "type": "object",
+ "required": [
+  "prompt"
+ ],
+ "properties": {
+  "id": {
+   "type": "integer"
+  },
+  "kind": {
+   "type": "string"
+  },
+  "generator": {
+   "type": "string"
+  },
+  "subject": {
+   "type": "object"
+  },
+  "prompt": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 600
+  },
+  "consequence": {
+   "type": "string"
+  },
+  "why": {
+   "type": "string",
+   "maxLength": 1000
+  },
+  "options": {
+   "type": "array",
+   "maxItems": 12,
+   "items": {
+    "type": [
+     "string",
+     "object"
+    ]
+   }
+  },
+  "default": {},
+  "allow_not_sure": {
+   "type": "boolean"
+  },
+  "allow_skip": {
+   "type": "boolean"
+  },
+  "audience": {
+   "enum": [
+    "admin",
+    "user"
+   ]
+  }
+ }
+}

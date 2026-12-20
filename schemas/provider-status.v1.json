@@ -1,0 +1,70 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/provider-status.v1.json",
+ "title": "A capability offer from a provider (GET /api/v1/capabilities).",
+ "type": "object",
+ "required": [
+  "cap",
+  "provider",
+  "model"
+ ],
+ "properties": {
+  "cap": {
+   "type": "string"
+  },
+  "provider": {
+   "type": "string"
+  },
+  "model": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "space_id": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "device": {
+   "type": "string"
+  },
+  "vram_mb": {
+   "type": "integer"
+  },
+  "max_batch": {
+   "type": "integer"
+  },
+  "local": {
+   "type": "boolean"
+  },
+  "licence": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "healthy": {
+   "type": "boolean"
+  },
+  "default": {
+   "type": "boolean"
+  },
+  "where": {
+   "enum": [
+    "local",
+    "network",
+    "cloud",
+    null
+   ],
+   "description": "For an offer from a connection: where the service runs (manifests/integrations.json). A cloud offer is local=false."
+  },
+  "note": {
+   "type": [
+    "string",
+    "null"
+   ]
+  }
+ }
+}

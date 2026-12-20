@@ -1,0 +1,298 @@
+{
+ "valid": [
+  {
+   "id": "t0123456789ab",
+   "org": "o0123456789ab",
+   "kind": "review",
+   "state": "pending",
+   "waiting": null,
+   "inputs": {
+    "batch": "b0123abcd",
+    "family": "photos",
+    "n": 48
+   },
+   "output": "verdicts.v1",
+   "consent": {
+    "level": "samples",
+    "rev": 2
+   },
+   "difficulty": {
+    "agreement": 0.6,
+    "margin": 0.08,
+    "impact": 3,
+    "sensitive_borderline": false,
+    "items": 48
+   },
+   "tier": "easy",
+   "route": {
+    "provider": "claude-code",
+    "model": "haiku",
+    "tier": "easy"
+   },
+   "estimate": {
+    "usd": 0.02,
+    "tokens_in": 2600,
+    "tokens_out": 500,
+    "low": 0.01,
+    "high": 0.04
+   },
+   "spent": {
+    "usd": 0
+   },
+   "attempts": 0,
+   "steps": 0,
+   "created_at": 1,
+   "updated_at": 1
+  },
+  {
+   "id": "t0123456789ac",
+   "org": "o0123456789ab",
+   "kind": "profile",
+   "state": "paused",
+   "waiting": "daily limit",
+   "output": "profile.v1"
+  },
+  {
+   "id": "t00000000abcd",
+   "org": "o0123456789ab",
+   "kind": "profile",
+   "title": "Build the library profile",
+   "depth": "thorough",
+   "position": 1,
+   "state": "done",
+   "waiting": null,
+   "reason": null,
+   "output": "profile.v1",
+   "consent": {
+    "level": "samples",
+    "rev": 1
+   },
+   "needs": "samples",
+   "thread": 7,
+   "message": 41,
+   "tier": "normal",
+   "route": {
+    "provider": "claude-code",
+    "model": "sonnet",
+    "tier": "normal"
+   },
+   "estimate": {
+    "usd": 0.4,
+    "low": 0.2,
+    "high": 0.8
+   },
+   "spent": {
+    "usd": 0.31,
+    "runs": 1
+   },
+   "result": {
+    "profile_rev": 1
+   },
+   "attempts": 1,
+   "steps": 14,
+   "created_at": 1,
+   "updated_at": 2
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "id": "t0123456789ab",
+    "org": "o0123456789ab",
+    "kind": "apply",
+    "state": "pending",
+    "waiting": null,
+    "inputs": {
+     "batch": "b0123abcd",
+     "family": "photos",
+     "n": 48
+    },
+    "output": "verdicts.v1",
+    "consent": {
+     "level": "samples",
+     "rev": 2
+    },
+    "difficulty": {
+     "agreement": 0.6,
+     "margin": 0.08,
+     "impact": 3,
+     "sensitive_borderline": false,
+     "items": 48
+    },
+    "tier": "easy",
+    "route": {
+     "provider": "claude-code",
+     "model": "haiku",
+     "tier": "easy"
+    },
+    "estimate": {
+     "usd": 0.02,
+     "tokens_in": 2600,
+     "tokens_out": 500,
+     "low": 0.01,
+     "high": 0.04
+    },
+    "spent": {
+     "usd": 0
+    },
+    "attempts": 0,
+    "steps": 0,
+    "created_at": 1,
+    "updated_at": 1
+   },
+   "one of"
+  ],
+  [
+   {
+    "id": "t0123456789ab",
+    "org": "o0123456789ab",
+    "kind": "review",
+    "state": "pending",
+    "waiting": null,
+    "inputs": {
+     "batch": "b0123abcd",
+     "family": "photos",
+     "n": 48
+    },
+    "output": "plan.v3",
+    "consent": {
+     "level": "samples",
+     "rev": 2
+    },
+    "difficulty": {
+     "agreement": 0.6,
+     "margin": 0.08,
+     "impact": 3,
+     "sensitive_borderline": false,
+     "items": 48
+    },
+    "tier": "easy",
+    "route": {
+     "provider": "claude-code",
+     "model": "haiku",
+     "tier": "easy"
+    },
+    "estimate": {
+     "usd": 0.02,
+     "tokens_in": 2600,
+     "tokens_out": 500,
+     "low": 0.01,
+     "high": 0.04
+    },
+    "spent": {
+     "usd": 0
+    },
+    "attempts": 0,
+    "steps": 0,
+    "created_at": 1,
+    "updated_at": 1
+   },
+   "one of"
+  ],
+  [
+   {
+    "id": "t0123456789ab",
+    "org": "o0123456789ab",
+    "kind": "review",
+    "state": "pending",
+    "waiting": null,
+    "inputs": {
+     "batch": "b0123abcd",
+     "family": "photos",
+     "n": 48
+    },
+    "output": "verdicts.v1",
+    "consent": {
+     "level": "samples",
+     "rev": 2
+    },
+    "difficulty": {
+     "agreement": 0.6,
+     "margin": 0.08,
+     "impact": 3,
+     "sensitive_borderline": false,
+     "items": 48
+    },
+    "tier": "easy",
+    "route": {
+     "provider": "claude-code",
+     "model": "haiku",
+     "tier": "easy"
+    },
+    "estimate": {
+     "usd": -1,
+     "tokens_in": 2600,
+     "tokens_out": 500,
+     "low": 0.01,
+     "high": 0.04
+    },
+    "spent": {
+     "usd": 0
+    },
+    "attempts": 0,
+    "steps": 0,
+    "created_at": 1,
+    "updated_at": 1
+   },
+   "below"
+  ],
+  [
+   {
+    "id": "task1",
+    "org": "o0123456789ab",
+    "kind": "review",
+    "state": "pending",
+    "waiting": null,
+    "inputs": {
+     "batch": "b0123abcd",
+     "family": "photos",
+     "n": 48
+    },
+    "output": "verdicts.v1",
+    "consent": {
+     "level": "samples",
+     "rev": 2
+    },
+    "difficulty": {
+     "agreement": 0.6,
+     "margin": 0.08,
+     "impact": 3,
+     "sensitive_borderline": false,
+     "items": 48
+    },
+    "tier": "easy",
+    "route": {
+     "provider": "claude-code",
+     "model": "haiku",
+     "tier": "easy"
+    },
+    "estimate": {
+     "usd": 0.02,
+     "tokens_in": 2600,
+     "tokens_out": 500,
+     "low": 0.01,
+     "high": 0.04
+    },
+    "spent": {
+     "usd": 0
+    },
+    "attempts": 0,
+    "steps": 0,
+    "created_at": 1,
+    "updated_at": 1
+   },
+   "does not match"
+  ],
+  [
+   {
+    "id": "t00000000abcd",
+    "org": "o0123456789ab",
+    "kind": "profile",
+    "state": "pending",
+    "output": "profile.v1",
+    "depth": "forever"
+   },
+   "one of"
+  ]
+ ]
+}

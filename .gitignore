@@ -1,0 +1,34 @@
+# Site data and secrets never enter the repo.
+.env
+.env.*
+!.env.example
+data/
+**/data/
+state/
+*.token
+secrets/
+.private-words
+# Tools and models are downloaded at runtime (installer), never committed.
+models/
+tools/
+!**/afs_worker/tools/
+*.onnx
+*.gguf
+*.safetensors
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+.claude/settings.local.json
+.claude/*.local.*
+CLAUDE.local.md
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.jsonl
+!schemas/**/*.jsonl
+coverage/
+.DS_Store
+compose.override.yaml

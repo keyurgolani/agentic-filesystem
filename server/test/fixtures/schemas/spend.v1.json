@@ -1,0 +1,152 @@
+{
+ "valid": [
+  {
+   "scope": {
+    "kind": "thread",
+    "id": "42"
+   },
+   "spent": {
+    "usd": 0.41,
+    "tokens_in": 81000,
+    "tokens_out": 9000,
+    "cache_read": 25000,
+    "runs": 2
+   },
+   "estimate": {
+    "usd": 3.96,
+    "low": 2.0,
+    "high": 8.0
+   },
+   "by_tier": {
+    "normal": {
+     "usd": 0.41
+    }
+   },
+   "limit": null,
+   "api_equivalent": true,
+   "at": 1
+  },
+  {
+   "scope": {
+    "kind": "organization",
+    "id": "o0123456789ab"
+   },
+   "spent": {
+    "usd": 0
+   },
+   "estimate": null,
+   "limit": 25
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "scope": {
+     "kind": "month",
+     "id": "42"
+    },
+    "spent": {
+     "usd": 0.41,
+     "tokens_in": 81000,
+     "tokens_out": 9000,
+     "cache_read": 25000,
+     "runs": 2
+    },
+    "estimate": {
+     "usd": 3.96,
+     "low": 2.0,
+     "high": 8.0
+    },
+    "by_tier": {
+     "normal": {
+      "usd": 0.41
+     }
+    },
+    "limit": null,
+    "api_equivalent": true,
+    "at": 1
+   },
+   "one of"
+  ],
+  [
+   {
+    "scope": {
+     "kind": "thread",
+     "id": "42"
+    },
+    "spent": {
+     "usd": -0.1,
+     "tokens_in": 81000,
+     "tokens_out": 9000,
+     "cache_read": 25000,
+     "runs": 2
+    },
+    "estimate": {
+     "usd": 3.96,
+     "low": 2.0,
+     "high": 8.0
+    },
+    "by_tier": {
+     "normal": {
+      "usd": 0.41
+     }
+    },
+    "limit": null,
+    "api_equivalent": true,
+    "at": 1
+   },
+   "below"
+  ],
+  [
+   {
+    "scope": {
+     "kind": "thread",
+     "id": "42"
+    },
+    "spent": {
+     "usd": 0.41,
+     "tokens_in": 81000,
+     "tokens_out": 9000,
+     "cache_read": 25000,
+     "runs": 2
+    },
+    "estimate": {
+     "usd": 3.96,
+     "low": 2.0,
+     "high": 8.0
+    },
+    "by_tier": {
+     "normal": {
+      "usd": 0.41
+     }
+    },
+    "limit": -1,
+    "api_equivalent": true,
+    "at": 1
+   },
+   "below"
+  ],
+  [
+   {
+    "scope": {
+     "kind": "thread",
+     "id": "42"
+    },
+    "estimate": {
+     "usd": 3.96,
+     "low": 2.0,
+     "high": 8.0
+    },
+    "by_tier": {
+     "normal": {
+      "usd": 0.41
+     }
+    },
+    "limit": null,
+    "api_equivalent": true,
+    "at": 1
+   },
+   "required"
+  ]
+ ]
+}

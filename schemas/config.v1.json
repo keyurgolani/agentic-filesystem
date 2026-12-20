@@ -1,0 +1,1241 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/config.v1.json",
+ "title": "Agentic Filesystem configuration, version 1",
+ "description": "Every setting: its type, default, environment variable (x-env) and deprecated names (x-aliases), whether the UI may change it (x-ui-editable; false = env only), whether it is a secret (x-secret, never shown) and which components read it (x-scope). Precedence: default < environment < UI; keys matching AFS_LOCKED (globs) ignore UI values.",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "server.bind": {
+   "type": "string",
+   "default": "127.0.0.1",
+   "description": "Published address (compose). 127.0.0.1 = this machine only.",
+   "x-env": "AFS_BIND",
+   "x-aliases": [
+    "APP_BIND"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ]
+  },
+  "server.port": {
+   "type": "integer",
+   "default": 10109,
+   "description": "Published port (compose).",
+   "x-env": "AFS_PORT",
+   "x-aliases": [
+    "APP_PORT"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "minimum": 1,
+   "maximum": 65535
+  },
+  "server.allowed_hosts": {
+   "type": "array",
+   "default": [],
+   "description": "Extra dotted host names the UI may be reached by.",
+   "x-env": "AFS_ALLOWED_HOSTS",
+   "x-aliases": [
+    "ALLOWED_HOSTS"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "items": {
+    "type": "string"
+   }
+  },
+  "server.password_hash": {
+   "type": "string",
+   "default": "",
+   "description": "scrypt hash of the sign-in password (afs set-password).",
+   "x-env": "AFS_PASSWORD_HASH",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": true,
+   "x-scope": [
+    "server"
+   ]
+  },
+  "server.password": {
+   "type": "string",
+   "default": "",
+   "description": "Plaintext sign-in password (the hash wins).",
+   "x-env": "AFS_PASSWORD",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": true,
+   "x-scope": [
+    "server"
+   ]
+  },
+  "volumes.mode": {
+   "type": "string",
+   "default": "host",
+   "description": "host = every volume of the host (its / mounted read-only at /host); folders = only volumes.selection. Settings -> Volumes. The deprecated AFS_VOLUMES=all|folders still sets it.",
+   "x-env": "AFS_VOLUME_MODE",
+   "x-aliases": [
+    "AFS_VOLUMES"
+   ],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server",
+    "worker"
+   ],
+   "enum": [
+    "host",
+    "folders"
+   ]
+  },
+  "volumes.folders": {
+   "type": "array",
+   "default": [],
+   "description": "The configured volumes (host paths, comma-separated). Always shown; shown dot-folders and indexed. Env only.",
+   "x-env": "AFS_VOLUMES",
+   "x-aliases": [
+    "NAS_ROOTS"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server",
+    "worker",
+    "applier"
+   ],
+   "items": {
+    "type": "string"
+   }
+  },
+  "volumes.selection": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "default": [],
+   "description": "Folders mode: the folders shown (host paths). Empty = the configured volumes. Settings -> Volumes.",
+   "x-env": "AFS_VOLUME_FOLDERS",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server",
+    "worker"
+   ]
+  },
+  "volumes.writable": {
+   "type": "array",
+   "default": [],
+   "description": "Volumes the applier may change (host paths). Env only. When unset and the deprecated NAS_ROOTS is set, NAS_ROOTS plus AFS_WRITE_ROOTS.",
+   "x-env": "AFS_WRITABLE_VOLUMES",
+   "x-aliases": [
+    "AFS_WRITE_ROOTS"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server",
+    "worker",
+    "applier"
+   ],
+   "items": {
+    "type": "string"
+   }
+  },
+  "volumes.recycle": {
+   "type": "string",
+   "default": "volume",
+   "description": "Recycle strategy: volume (<volume>/.afs-recycle), synology (<share>/#recycle) or xdg (the desktop Trash); \"path=strategy\" items override it per volume. When unset and the deprecated NAS_ROOTS is set: synology for those, xdg elsewhere.",
+   "x-env": "AFS_RECYCLE",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server",
+    "worker",
+    "applier"
+   ]
+  },
+  "volumes.exclude": {
+   "type": "array",
+   "default": [],
+   "description": "Host paths never listed, indexed or served.",
+   "x-env": "AFS_EXCLUDE",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server",
+    "worker"
+   ],
+   "items": {
+    "type": "string"
+   }
+  },
+  "volumes.hidden_names": {
+   "type": "array",
+   "default": [
+    "#snapshot",
+    "@eaDir"
+   ],
+   "description": "Names hidden from listings.",
+   "x-env": "AFS_HIDDEN_NAMES",
+   "x-aliases": [
+    "HIDDEN_NAMES"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "items": {
+    "type": "string"
+   }
+  },
+  "volumes.crawl_skip": {
+   "type": "array",
+   "default": [
+    "#snapshot",
+    "@eaDir"
+   ],
+   "description": "Names the crawler never enters.",
+   "x-env": "AFS_CRAWL_SKIP",
+   "x-aliases": [
+    "CRAWL_SKIP"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "items": {
+    "type": "string"
+   }
+  },
+  "volumes.home_prefixes": {
+   "type": "array",
+   "default": [
+    "/home"
+   ],
+   "description": "Folders that hold home folders; their dot-folders are private.",
+   "x-env": "AFS_HOME_PREFIXES",
+   "x-aliases": [
+    "AFS_HOME_ROOTS"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server",
+    "worker",
+    "applier"
+   ],
+   "items": {
+    "type": "string"
+   }
+  },
+  "volumes.protected": {
+   "type": "array",
+   "default": [],
+   "description": "Extra trees whose content is never read.",
+   "x-env": "AFS_PROTECTED",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server",
+    "worker"
+   ],
+   "items": {
+    "type": "string"
+   }
+  },
+  "volumes.warn_prefixes": {
+   "type": "array",
+   "default": [],
+   "description": "Private folders: left out of suggestions, a warning when chosen.",
+   "x-env": "AFS_WARN_PREFIXES",
+   "x-aliases": [
+    "PHOTO_WARN_PREFIXES"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server",
+    "worker"
+   ],
+   "items": {
+    "type": "string"
+   }
+  },
+  "index.schedule": {
+   "type": "string",
+   "default": "03:30",
+   "description": "Nightly full crawl, HH:MM local time.",
+   "x-env": "AFS_INDEX_SCHEDULE",
+   "x-aliases": [
+    "CRAWL_TIME"
+   ],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ]
+  },
+  "index.max_age_h": {
+   "type": "integer",
+   "default": 24,
+   "description": "A full crawl runs at start when the index is older than this.",
+   "x-env": "AFS_INDEX_MAX_AGE_H",
+   "x-aliases": [
+    "CRAWL_MAX_AGE_HOURS"
+   ],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "minimum": 1
+  },
+  "index.concurrency": {
+   "type": "integer",
+   "default": 4,
+   "description": "Parallel folder reads while crawling.",
+   "x-env": "AFS_INDEX_CONCURRENCY",
+   "x-aliases": [
+    "CRAWL_CONCURRENCY"
+   ],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "minimum": 1,
+   "maximum": 64
+  },
+  "index.layout": {
+   "type": "string",
+   "default": "per-volume",
+   "description": "per-volume: one index file per volume (index/<volume>.db); single: the phase 1 index.db.",
+   "x-env": "AFS_INDEX_LAYOUT",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "enum": [
+    "per-volume",
+    "single"
+   ]
+  },
+  "providers.ollama_url": {
+   "type": "string",
+   "default": "http://host.docker.internal:11434",
+   "description": "Ollama base URL (vision tags, summaries).",
+   "x-env": "AFS_OLLAMA_URL",
+   "x-aliases": [
+    "OLLAMA_URL"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "providers.immich_ml_url": {
+   "type": "string",
+   "default": "",
+   "description": "Optional Immich machine-learning service; empty = none.",
+   "x-env": "AFS_IMMICH_ML_URL",
+   "x-aliases": [
+    "IMMICH_ML_URL"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "providers.allow_remote": {
+   "type": "boolean",
+   "default": false,
+   "description": "Allow every use to go to a cloud service the admin enabled, and Ollama's cloud models, without choosing each use (providers.cloud_allowed). Sensitive items are still never sent. Env only.",
+   "x-env": "AFS_PROVIDERS_ALLOW_REMOTE",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "providers.embed.image": {
+   "type": "string",
+   "default": "auto",
+   "description": "Which provider embeds photos: auto (the built-in SigLIP 2 model when installed, else an optional service such as Immich ML), onnx-siglip2, immich-ml, a model id from manifests/models.json, or none. A change of space re-embeds the analysed photos first.",
+   "x-env": "AFS_PROVIDERS_EMBED_IMAGE",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "providers.face.detect": {
+   "type": "string",
+   "default": "auto",
+   "description": "Face detection: auto (built-in YuNet when installed, else Immich ML when configured), yunet, immich-ml or none.",
+   "x-env": "AFS_PROVIDERS_FACE_DETECT",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "providers.llm.chat": {
+   "type": "string",
+   "default": "auto",
+   "description": "What writes names and summaries (llm.chat): auto (the Ollama in providers.ollama_url with summaries.model, else the first local service that offers it), ollama, or an AI connection's id (Settings -> AI & Tools -> Choices). A cloud connection is used only while llm.chat is in providers.cloud_allowed, and never for sensitive items.",
+   "x-env": "AFS_PROVIDERS_LLM_CHAT",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker",
+    "server"
+   ]
+  },
+  "providers.vlm.chat": {
+   "type": "string",
+   "default": "auto",
+   "description": "What describes photos (vlm.chat): auto (Ollama with photos.vlm_model), ollama, or an AI connection's id. A cloud connection is used only while vlm.chat is in providers.cloud_allowed, and never for sensitive photos.",
+   "x-env": "AFS_PROVIDERS_VLM_CHAT",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker",
+    "server"
+   ]
+  },
+  "providers.embed.text.doc": {
+   "type": "string",
+   "default": "auto",
+   "description": "What turns document text into vectors for search by meaning (embed.text.doc): auto (a local service), ollama, or an AI connection's id. Vectors from different services are never compared.",
+   "x-env": "AFS_PROVIDERS_EMBED_TEXT_DOC",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker",
+    "server"
+   ]
+  },
+  "providers.ocr.recognize": {
+   "type": "string",
+   "default": "auto",
+   "description": "What reads text in images and scans (ocr.recognize): auto (the built-in PP-OCR reader once installed), ppocr, or a text-reading connection's id (Google Cloud Vision, Azure AI Vision). A cloud reader gets only photos the app can tell are not documents, and only while ocr.recognize is in providers.cloud_allowed.",
+   "x-env": "AFS_PROVIDERS_OCR_RECOGNIZE",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker",
+    "server"
+   ]
+  },
+  "providers.asr.transcribe": {
+   "type": "string",
+   "default": "auto",
+   "description": "What transcribes recordings (asr.transcribe): auto (a local transcription service), or a connection's id. A cloud service is used only while asr.transcribe is in providers.cloud_allowed, and never for sensitive recordings.",
+   "x-env": "AFS_PROVIDERS_ASR_TRANSCRIBE",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker",
+    "server"
+   ]
+  },
+  "providers.geo.reverse": {
+   "type": "string",
+   "default": "auto",
+   "description": "What names the places photos were taken (geo.reverse): auto (the built-in GeoNames list once installed), geonames, or a place-name connection's id (Nominatim, Photon, Google, Mapbox). Only a rounded point is sent; a cloud service only while geo.reverse is in providers.cloud_allowed.",
+   "x-env": "AFS_PROVIDERS_GEO_REVERSE",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker",
+    "server"
+   ]
+  },
+  "providers.cloud_allowed": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "default": [],
+   "description": "The uses a cloud connection may serve (capability names such as llm.chat, vlm.chat, ocr.recognize, asr.transcribe, geo.reverse, embed.text.doc). Empty: no cloud service is used. Set when an admin chooses a cloud service in Settings -> AI & Tools; a cloud service is never chosen over a local one by itself, and sensitive items never go to one. providers.allow_remote (env only) allows every use.",
+   "x-env": "AFS_PROVIDERS_CLOUD_ALLOWED",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker",
+    "server"
+   ]
+  },
+  "tools.download_cache": {
+   "type": "string",
+   "default": "",
+   "description": "A folder of verified downloads (by-sha256/<hash>) the installer uses instead of the network; it adds new downloads when it can write there. Env only.",
+   "x-env": "AFS_DOWNLOAD_CACHE",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "worker.resources": {
+   "type": "array",
+   "default": [
+    "io",
+    "cpu",
+    "gpu"
+   ],
+   "description": "Job resource classes this worker runs (io, cpu, gpu). Env only.",
+   "x-env": "AFS_WORKER_RESOURCES",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ],
+   "items": {
+    "type": "string",
+    "enum": [
+     "io",
+     "cpu",
+     "gpu"
+    ]
+   }
+  },
+  "photos.clip_model": {
+   "type": "string",
+   "default": "ViT-SO400M-16-SigLIP2-384__webli",
+   "description": "Image-embedding model name at the Immich ML service.",
+   "x-env": "AFS_CLIP_MODEL",
+   "x-aliases": [
+    "CLIP_MODEL"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "photos.face_model": {
+   "type": "string",
+   "default": "antelopev2",
+   "description": "Face model name at the Immich ML service.",
+   "x-env": "AFS_FACE_MODEL",
+   "x-aliases": [
+    "FACE_MODEL"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "photos.face_min_score": {
+   "type": "number",
+   "default": 0.7,
+   "description": "Minimum face detection score.",
+   "x-env": "AFS_FACE_MIN_SCORE",
+   "x-aliases": [
+    "FACE_MIN_SCORE"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "photos.yunet_min_score": {
+   "type": "number",
+   "default": 0.8,
+   "description": "YuNet detection score threshold (its scores run higher than InsightFace's).",
+   "x-env": "AFS_YUNET_MIN_SCORE",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ],
+   "minimum": 0,
+   "maximum": 1
+  },
+  "photos.ml_concurrency": {
+   "type": "integer",
+   "default": 6,
+   "description": "Parallel requests to the ML service.",
+   "x-env": "AFS_ML_CONCURRENCY",
+   "x-aliases": [
+    "ML_CONCURRENCY"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ],
+   "minimum": 1
+  },
+  "photos.read_threads": {
+   "type": "integer",
+   "default": 8,
+   "description": "Parallel photo reads.",
+   "x-env": "AFS_READ_THREADS",
+   "x-aliases": [
+    "READ_THREADS"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ],
+   "minimum": 1
+  },
+  "photos.vlm_model": {
+   "type": "string",
+   "default": "qwen3.5:4b",
+   "description": "Ollama vision model for tags.",
+   "x-env": "AFS_VLM_MODEL",
+   "x-aliases": [
+    "VLM_MODEL"
+   ],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "photos.vlm_busy_gb": {
+   "type": "number",
+   "default": 9.0,
+   "description": "Back off while another Ollama model this large (GB) is loaded.",
+   "x-env": "AFS_VLM_BUSY_GB",
+   "x-aliases": [
+    "VLM_BUSY_GB"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "photos.min_short_side": {
+   "type": "integer",
+   "default": 200,
+   "description": "Smaller photos are junk.",
+   "x-env": "AFS_MIN_SHORT_SIDE",
+   "x-aliases": [
+    "MIN_SHORT_SIDE"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "photos.zs_min_prob": {
+   "type": "number",
+   "default": 0.45,
+   "description": "Zero-shot minimum probability.",
+   "x-env": "AFS_ZS_MIN_PROB",
+   "x-aliases": [
+    "ZS_MIN_PROB"
+   ],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ],
+   "minimum": 0,
+   "maximum": 1
+  },
+  "photos.unsure_margin": {
+   "type": "number",
+   "default": 0.1,
+   "description": "Within this of the runner-up, a photo is Unsure.",
+   "x-env": "AFS_UNSURE_MARGIN",
+   "x-aliases": [
+    "UNSURE_MARGIN"
+   ],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ],
+   "minimum": 0,
+   "maximum": 1
+  },
+  "photos.head_min_labels": {
+   "type": "integer",
+   "default": 30,
+   "description": "Labels needed to train the head.",
+   "x-env": "AFS_HEAD_MIN_LABELS",
+   "x-aliases": [
+    "HEAD_MIN_LABELS"
+   ],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ],
+   "minimum": 1
+  },
+  "photos.similar_cosine": {
+   "type": "number",
+   "default": 0.95,
+   "description": "Similar shots: minimum cosine.",
+   "x-env": "AFS_SIMILAR_COSINE",
+   "x-aliases": [
+    "SIMILAR_COSINE"
+   ],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ],
+   "minimum": 0,
+   "maximum": 1
+  },
+  "photos.similar_window_s": {
+   "type": "integer",
+   "default": 300,
+   "description": "Similar shots: maximum time apart (s).",
+   "x-env": "AFS_SIMILAR_WINDOW_S",
+   "x-aliases": [
+    "SIMILAR_WINDOW_S"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "photos.phash_max_distance": {
+   "type": "integer",
+   "default": 12,
+   "description": "Duplicates: maximum pHash distance (of 256 bits).",
+   "x-env": "AFS_PHASH_MAX_DISTANCE",
+   "x-aliases": [
+    "PHASH_MAX_DISTANCE"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "summaries.model": {
+   "type": "string",
+   "default": "gemma4:12b",
+   "description": "Ollama model for summaries.",
+   "x-env": "AFS_SUMMARY_MODEL",
+   "x-aliases": [
+    "SUMMARY_MODEL"
+   ],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "summaries.fast_model": {
+   "type": "string",
+   "default": "qwen3.5:4b",
+   "description": "Smaller Ollama model for summaries when the big one is busy.",
+   "x-env": "AFS_SUMMARY_FAST_MODEL",
+   "x-aliases": [
+    "SUMMARY_FAST_MODEL"
+   ],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "files.organize_hash_gb": {
+   "type": "number",
+   "default": 20,
+   "description": "Hashing budget per files analysis (GB).",
+   "x-env": "AFS_ORGANIZE_HASH_GB",
+   "x-aliases": [
+    "ORGANIZE_HASH_GB"
+   ],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "files.suggest_roots": {
+   "type": "array",
+   "default": [],
+   "description": "Folders the nightly sweep looks at.",
+   "x-env": "AFS_SUGGEST_ROOTS",
+   "x-aliases": [
+    "SUGGEST_ROOTS"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ],
+   "items": {
+    "type": "string"
+   }
+  },
+  "files.sweep_exclude": {
+   "type": "array",
+   "default": [],
+   "description": "Folders the nightly sweep leaves out.",
+   "x-env": "AFS_SWEEP_EXCLUDE",
+   "x-aliases": [
+    "SWEEP_EXCLUDE"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ],
+   "items": {
+    "type": "string"
+   }
+  },
+  "files.sweep_time": {
+   "type": "string",
+   "default": "04:30",
+   "description": "Nightly sweep, HH:MM local time.",
+   "x-env": "AFS_SWEEP_TIME",
+   "x-aliases": [
+    "SWEEP_TIME"
+   ],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "files.sweep_hash_gb": {
+   "type": "number",
+   "default": 20,
+   "description": "Hashing budget per night (GB).",
+   "x-env": "AFS_SWEEP_HASH_GB",
+   "x-aliases": [
+    "SWEEP_HASH_GB"
+   ],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "questions.per_session": {
+   "type": "integer",
+   "default": 12,
+   "description": "Questions shown per session before \"Keep going\".",
+   "x-env": "AFS_QUESTIONS_PER_SESSION",
+   "x-aliases": [
+    "QUESTIONS_PER_SESSION"
+   ],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ],
+   "minimum": 1,
+   "maximum": 100
+  },
+  "applier.mode": {
+   "type": "string",
+   "default": "auto",
+   "description": "auto: an approval in the app applies the plan through the applier service. agent (\"Send every change through Claude\"): approved changes go to Claude, who runs afs-apply.",
+   "x-env": "AFS_APPLIER_MODE",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server",
+    "applier"
+   ],
+   "enum": [
+    "auto",
+    "agent"
+   ]
+  },
+  "applier.state_dir": {
+   "type": "string",
+   "default": "~/.local/state/agentic-filesystem",
+   "description": "Host-only folder for the applier journal and undo logs. No container mounts it.",
+   "x-env": "AFS_STATE_DIR",
+   "x-aliases": [
+    "AFS_OPS_DIR"
+   ],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "applier"
+   ]
+  },
+  "ui.shell": {
+   "type": "string",
+   "default": "v2",
+   "description": "Which design the app shows: v2 (the new design, the default) or v1 (the previous design, kept for one release as a fallback; Settings -> General -> Design, or the palette's \"Switch back to the previous design\"). Both use the same API.",
+   "x-env": "AFS_UI_SHELL",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "enum": [
+    "v1",
+    "v2"
+   ]
+  },
+  "agent.runner.enabled": {
+   "type": "boolean",
+   "default": false,
+   "description": "The headless runner (profile agent). Env only.",
+   "x-env": "AFS_RUNNER_ENABLED",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ]
+  },
+  "agent.runner.paused": {
+   "type": "boolean",
+   "default": false,
+   "description": "Pause the background agent: it claims no new requests (Settings -> Agent).",
+   "x-env": "AFS_RUNNER_PAUSED",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ]
+  },
+  "agent.runner.model": {
+   "type": "string",
+   "default": "sonnet",
+   "description": "The background agent's model: a tier (easy, normal, hard), a Claude alias (haiku, sonnet, opus: the same tiers on the other tools), or a model id of the chosen tool.",
+   "x-env": "AFS_RUNNER_MODEL",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ]
+  },
+  "agent.runner.backend": {
+   "type": "string",
+   "default": "claude-code",
+   "description": "Which agent tool the background agent runs (Settings -> Claude -> Background agent): claude-code (the default), codex, opencode or gemini-cli. The runner image must have it (AFS_RUNNER_AGENT_CLIS) and it needs its own credential (docs/agent.md).",
+   "x-env": "AFS_RUNNER_BACKEND",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "enum": [
+    "claude-code",
+    "codex",
+    "opencode",
+    "gemini-cli"
+   ]
+  },
+  "agent.runner.models": {
+   "type": "array",
+   "default": [],
+   "description": "Model per agent tool and difficulty tier, as tool:tier=model (for example codex:hard=gpt-5.5@xhigh, opencode:normal=anthropic/claude-sonnet-5-5; tiers easy, normal, hard). Replaces the tool's built-in tier (manifests/agents.json). agent.runner.model may name a tier or a model.",
+   "x-env": "AFS_RUNNER_MODELS",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ]
+  },
+  "agent.runner.max_usd_run": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "default": null,
+   "description": "An optional spending limit for one background run, in USD (API-equivalent on a subscription). null (the default) = no limit: the owner sets one in Settings -> Assistant if they want it (DECISIONS 4). The turn cap, the timeout and the kill switch stay as technical safety limits.",
+   "x-env": "AFS_RUNNER_MAX_USD_RUN",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "minimum": 0
+  },
+  "agent.runner.max_usd_day": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "default": null,
+   "description": "An optional daily spending limit of the background agent, in USD; over it, it pauses until local midnight. null (the default) = no limit (DECISIONS 4).",
+   "x-env": "AFS_RUNNER_MAX_USD_DAY",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "minimum": 0
+  },
+  "agent.runner.max_usd_org": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "default": null,
+   "description": "An optional default spending limit for each organization's agent work (its work queue), in USD; an organization can have its own. null (the default) = no limit: the estimate is always shown, the limit only when the owner sets one (DECISIONS 4).",
+   "x-env": "AFS_RUNNER_MAX_USD_ORG",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "minimum": 0
+  },
+  "agent.terms_notice_ack": {
+   "type": "boolean",
+   "default": false,
+   "description": "The owner has seen the one-time account-terms notice in Settings -> Assistant (check that \"Help improve Claude\" is off on the account the background agent uses, or use an API key; DECISIONS 3).",
+   "x-env": "AFS_TERMS_NOTICE_ACK",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ]
+  },
+  "agent.runner.max_turns": {
+   "type": "integer",
+   "default": 40,
+   "description": "Turns per background run (claude --max-turns).",
+   "x-env": "AFS_RUNNER_MAX_TURNS",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "minimum": 1
+  },
+  "agent.runner.timeout_s": {
+   "type": "integer",
+   "default": 900,
+   "description": "Wall-clock limit of one background run, in seconds.",
+   "x-env": "AFS_RUNNER_TIMEOUT_S",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "minimum": 30
+  },
+  "agent.runner.concurrency": {
+   "type": "integer",
+   "default": 1,
+   "description": "Background runs at a time (one per thread at most).",
+   "x-env": "AFS_RUNNER_CONCURRENCY",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "minimum": 1,
+   "maximum": 4
+  },
+  "agent.interactive_grace_s": {
+   "type": "integer",
+   "default": 60,
+   "description": "How long a request waits for an interactive session before the runner takes it.",
+   "x-env": "AFS_INTERACTIVE_GRACE_S",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ],
+   "minimum": 0
+  },
+  "integrations.allow_remote": {
+   "type": "boolean",
+   "default": false,
+   "description": "Allow integrations on non-LAN addresses. Env only.",
+   "x-env": "AFS_INTEGRATIONS_ALLOW_REMOTE",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server",
+    "worker"
+   ]
+  },
+  "integrations.protect_found": {
+   "type": "boolean",
+   "default": true,
+   "description": "Protections from integrations that need no key (Docker bind mounts, snapshot and sync markers) apply as soon as they are found, before the admin confirms them. They only restrict: Ignore a card to drop its protection.",
+   "x-env": "AFS_INTEGRATIONS_PROTECT_FOUND",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server",
+    "worker"
+   ]
+  },
+  "integrations.scan.daily": {
+   "type": "boolean",
+   "default": true,
+   "description": "The host applier service runs the read-only host scan once a day (Q28) and reports what it finds as found.",
+   "x-env": "AFS_INTEGRATIONS_SCAN_DAILY",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "applier"
+   ]
+  },
+  "integrations.scan.time": {
+   "type": "string",
+   "default": "04:10",
+   "description": "Local time of the daily host scan (HH:MM).",
+   "x-env": "AFS_INTEGRATIONS_SCAN_TIME",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "applier"
+   ],
+   "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+  },
+  "integrations.net_probes": {
+   "type": "boolean",
+   "default": true,
+   "description": "The worker probes known service names on its networks and host.docker.internal (GET only, 1 s, at most 64, no credentials).",
+   "x-env": "AFS_INTEGRATIONS_NET_PROBES",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "worker"
+   ]
+  },
+  "integrations.mdns": {
+   "type": "boolean",
+   "default": false,
+   "description": "Also browse mDNS in the host scan (needs avahi-browse or dns-sd; off by default, Q34).",
+   "x-env": "AFS_INTEGRATIONS_MDNS",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "applier"
+   ]
+  },
+  "tz": {
+   "type": "string",
+   "default": "UTC",
+   "description": "Time zone.",
+   "x-env": "TZ",
+   "x-aliases": [],
+   "x-ui-editable": false,
+   "x-secret": false,
+   "x-scope": [
+    "server",
+    "worker"
+   ]
+  },
+  "agent.night.start": {
+   "type": "string",
+   "default": "22:00",
+   "description": "Deep work runs at night: when the night starts, HH:MM local time (WP-C12b).",
+   "x-env": "AFS_NIGHT_START",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ]
+  },
+  "agent.night.end": {
+   "type": "string",
+   "default": "07:00",
+   "description": "When the night ends, HH:MM local time.",
+   "x-env": "AFS_NIGHT_END",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ]
+  },
+  "agent.night.avoid": {
+   "type": "string",
+   "default": "01:45-02:45",
+   "description": "Busy windows inside the night when no Deep work starts (HH:MM-HH:MM, comma-separated; the default leaves room for a 02:00 system update). The index crawl's window (index.schedule) is always avoided.",
+   "x-env": "AFS_NIGHT_AVOID",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ]
+  },
+  "agent.night.concurrency": {
+   "type": "integer",
+   "default": 2,
+   "minimum": 1,
+   "maximum": 4,
+   "description": "Background runs at a time inside the night window while Deep work waits.",
+   "x-env": "AFS_NIGHT_CONCURRENCY",
+   "x-aliases": [],
+   "x-ui-editable": true,
+   "x-secret": false,
+   "x-scope": [
+    "server"
+   ]
+  }
+ },
+ "x-locks": {
+  "env": "AFS_LOCKED",
+  "description": "Comma-separated globs of keys whose UI values are ignored (for example applier.*,volumes.*). The deprecated AFS_VOLUMES_LOCK=1 locks volumes.*."
+ }
+}

@@ -1,0 +1,555 @@
+#!/usr/bin/env node
+// The background agent (AGENT.md §3; off by default). Connects to the agent stream as mode runner,
+// and for each user message offered to it (no interactive session took it within the grace period):
+//   gate     agent.runner.paused, the daily budget, the chosen agent tool (installed? a credential?); if one
+//            blocks, one note in the thread
+//   claim    the thread's lease (409: someone else has it, drop)
+//   spawn    the chosen agent tool headless (runner/lib/providers: Claude Code by default, or Codex, OpenCode,
+//            Gemini CLI), each with its own permission system set to read-only tools and the afs commands, plus
+//            the guard hook
+//   watch    its JSON stream, normalized: init, steps (posted to the thread as agent.step events), usage, the result
+//   finish   if the agent did not reply, post its final text; record the spend; free the lease
+// An agent task (a message of kind agent_task in an organization's conversation, Claude-first wave 2): the runner claims
+// the task too, runs it with the task's consent (AFS_CONSENT, AFS_AGENT_VIEW: the guard then lets it Read only that
+// folder at Samples or Deep), the model of the task's tier on the chosen tool, and ends the attempt (a task without a
+// valid result goes back to the queue).
+// Limits: money limits only when the owner sets one (none by default, DECISIONS 4): per run in USD (the tool's own
+// flag, or the runner where the tool reports USD) and per day (the server's spend ledger). Safety limits always: turns
+// (the tool's flag, or the runner counting tool calls), a wall clock (SIGINT, then SIGTERM, then SIGKILL) and the kill
+// switch (pause). Each run's spend goes to the server (thread, organization, task, day) and to data/runner/spend.jsonl.
+// One run per thread, agent.runner.concurrency at a time.
+// SIGTERM stops the children first. Exits at once unless AFS_RUNNER_ENABLED=true.
+// Env: AFS_URL, AFS_RUNNER_TOKEN_FILE, AFS_RUNNER_DATA (/data/runner), AFS_REPO (/app), CLAUDE_BIN, CODEX_BIN,
+// OPENCODE_BIN, GEMINI_BIN, AFS_RUNNER_LOGINS (/run/agent-logins: read-only login folders the admin mounted).
+'use strict';
+const { spawn } = require('node:child_process');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const common = require(path.join(__dirname, '..', '..', 'cli', 'lib', 'afs-common.js'));
+const providers = require(path.join(__dirname, '..', 'lib', 'providers'));
+
+const ENABLED = /^(1|true|yes|on)$/i.test(process.env.AFS_RUNNER_ENABLED || '');
+const BASE = (process.env.AFS_URL || 'http://127.0.0.1:10109').replace(/\/+$/, '');
+const DATA = process.env.AFS_RUNNER_DATA || '/data/runner';
+const TOKEN_FILE = process.env.AFS_RUNNER_TOKEN_FILE || path.join(DATA, 'runner.token');
+const REPO = process.env.AFS_REPO || path.resolve(__dirname, '..', '..');
+const AFS_BIN = process.env.AFS_CLI_BIN || path.join(REPO, 'cli', 'bin');
+const LOGINS = process.env.AFS_RUNNER_LOGINS || '/run/agent-logins';
+const CATALOG = providers.catalog(REPO);
+const GRACE_KILL = { int: Number(process.env.AFS_RUNNER_SIGINT_GRACE_MS || 20_000), term: Number(process.env.AFS_RUNNER_SIGTERM_GRACE_MS || 10_000) };
+const log = (s) => process.stderr.write(`[afs-runner ${new Date().toISOString()}] ${s}\n`);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+if (!ENABLED) {
+  log('AFS_RUNNER_ENABLED is not true: the background agent stays off');
+  process.exit(0);
+}
+fs.mkdirSync(DATA, { recursive: true, mode: 0o700 });
+const token = () => fs.readFileSync(TOKEN_FILE, 'utf8').trim();
+
+/** Claude Code ignores a project's settings (allow rules, hooks) until its folder is trusted: trust the repo copy. */
+function trustRepo() {
+  for (const dir of [process.env.CLAUDE_CONFIG_DIR, process.env.HOME].filter(Boolean)) {
+    const fp = path.join(dir, '.claude.json');
+    try {
+      fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+      let cfg = {};
+      try {
+        cfg = JSON.parse(fs.readFileSync(fp, 'utf8'));
+      } catch {}
+      cfg.projects = cfg.projects || {};
+      cfg.projects[REPO] = { ...(cfg.projects[REPO] || {}), hasTrustDialogAccepted: true };
+      fs.writeFileSync(fp, JSON.stringify(cfg, null, 1), { mode: 0o600 });
+    } catch (e) {
+      log(`could not mark ${REPO} trusted in ${fp}: ${e.message}`);
+    }
+  }
+}
+trustRepo();
+const AGENT = `runner-${crypto.randomBytes(4).toString('hex')}`;
+
+async function api(method, url, body, extra = {}) {
+  const r = await fetch(BASE + url, {
+    method,
+    headers: { authorization: 'Bearer ' + token(), 'x-afs-agent': AGENT, ...(body ? { 'content-type': 'application/json' } : {}), ...extra },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(30_000),
+  });
+  const data = await r.json().catch(() => null);
+  return { status: r.status, data };
+}
+
+// ------------------------------------------------------------------ sessions and the spend ledger
+
+const SESSIONS = path.join(DATA, 'sessions.json');
+const SPEND = path.join(DATA, 'spend.jsonl');
+const readJson = (fp, d) => {
+  try {
+    return JSON.parse(fs.readFileSync(fp, 'utf8'));
+  } catch {
+    return d;
+  }
+};
+function instanceId() {
+  const fp = path.join(DATA, 'instance.id');
+  try {
+    return fs.readFileSync(fp, 'utf8').trim();
+  } catch {
+    const id = crypto.randomUUID();
+    fs.writeFileSync(fp, id + '\n', { mode: 0o600 });
+    return id;
+  }
+}
+/** RFC 4122 version 5 UUID (SHA-1, name-based): thread -> a stable session id. */
+function uuidv5(ns, name) {
+  const nsb = Buffer.from(ns.replace(/-/g, ''), 'hex');
+  const h = crypto.createHash('sha1').update(Buffer.concat([nsb, Buffer.from(name)])).digest();
+  h[6] = (h[6] & 0x0f) | 0x50;
+  h[8] = (h[8] & 0x3f) | 0x80;
+  const x = h.subarray(0, 16).toString('hex');
+  return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
+}
+/** The session of a thread with one tool. Claude Code keeps the phase 3 key (its uuid); the others key by tool and
+ * thread, and remember the id the tool reported (capture) or the uuid the runner picked (assign). */
+function sessionFor(p, thread) {
+  const all = readJson(SESSIONS, {});
+  if (p.id === 'claude-code') {
+    const id = uuidv5(instanceId(), `thread:${thread}`);
+    return { key: id, id, resume: !!all[id] };
+  }
+  const key = `${p.id}:thread:${thread}`;
+  const e = all[key];
+  if (p.sessionMode === 'assign') return { key, id: e?.native || uuidv5(instanceId(), key), resume: !!e };
+  return { key, id: e?.native || null, resume: !!e?.native };
+}
+/** Today's spend from the server's ledger (every run, whoever served it), else this runner's own file. */
+async function spentTodayAll() {
+  const r = await api('GET', '/api/v1/agent/spend?scope=day').catch(() => null);
+  if (r?.status === 200 && r.data?.spend?.spent) return Number(r.data.spend.spent.usd) || 0;
+  return spentToday();
+}
+function spentToday() {
+  const midnight = new Date();
+  midnight.setHours(0, 0, 0, 0);
+  let sum = 0;
+  try {
+    for (const l of fs.readFileSync(SPEND, 'utf8').split('\n')) {
+      if (!l.trim()) continue;
+      const e = JSON.parse(l);
+      if (e.at >= midnight.getTime()) sum += Number(e.run_cost) || 0;
+    }
+  } catch {}
+  return sum;
+}
+/** One ledger line per run. The USD is this run's (a cumulative total minus the previous one for Claude Code's
+ * resumed sessions), null when the tool reports tokens only. */
+/** Whether the amounts are real API money or API-equivalent on a subscription (Claude Code's setup-token). */
+function billingOf(p, cred) {
+  if (p.id !== 'claude-code') return cred?.kind === 'key' || cred?.kind === 'env' ? 'api' : 'unknown';
+  if (cred?.kind === 'key' || process.env.ANTHROPIC_API_KEY) return 'api';
+  return process.env.CLAUDE_CODE_OAUTH_TOKEN ? 'subscription' : 'unknown';
+}
+function record(p, thread, session, res) {
+  const all = readJson(SESSIONS, {});
+  const prev = all[session.key]?.total_cost ?? 0;
+  let run = null;
+  let total = null;
+  if (res.usd != null && p.costMode === 'cumulative') {
+    total = Number(res.usd) || prev;
+    run = Math.max(0, (Number(res.usd) || 0) - prev);
+  } else if (res.usd != null && p.costMode === 'run') {
+    run = Number(res.usd) || 0;
+    total = prev + run;
+  }
+  all[session.key] = { thread, backend: p.id, ...(session.native ? { native: session.native } : {}), total_cost: total ?? prev, at: Date.now() };
+  fs.writeFileSync(SESSIONS, JSON.stringify(all), { mode: 0o600 });
+  fs.appendFileSync(SPEND, JSON.stringify({ thread, session: session.native || session.id || session.key, backend: p.id, run_cost: run ?? 0, usd_reported: run != null,
+    total_cost: total ?? 0, tokens: res.tokens ?? null, turns: res.turns ?? null, at: Date.now() }) + '\n', { mode: 0o600 });
+  return run;
+}
+/** A session whose id the tool reported: keep it even when the run ends without a result. */
+function rememberSession(p, thread, session) {
+  if (!session.native || p.id === 'claude-code') return;
+  const all = readJson(SESSIONS, {});
+  all[session.key] = { ...(all[session.key] || {}), thread, backend: p.id, native: session.native, at: Date.now() };
+  fs.writeFileSync(SESSIONS, JSON.stringify(all), { mode: 0o600 });
+}
+
+// ------------------------------------------------------------------ the agent tools in this image, and credentials
+
+const installed = {}; // id -> {installed, version}
+function detectTools() {
+  const { spawnSync } = require('node:child_process');
+  for (const [id, p] of Object.entries(providers.PROVIDERS)) {
+    const r = spawnSync(p.bin(process.env), p.versionArgs, { encoding: 'utf8', timeout: 30_000, env: { PATH: process.env.PATH, HOME: process.env.HOME || '/tmp', NO_COLOR: '1', ...p.env({ home: p.home(DATA), repo: REPO, env: process.env, settings: {}, childEnv: {} }) }, stdin: 'ignore' });
+    const m = /(\d+\.\d+\.\d+(?:[-.][0-9A-Za-z.]+)?)/.exec(`${r.stdout || ''}`);
+    installed[id] = { installed: r.status === 0, version: r.status === 0 && m ? m[1] : null };
+  }
+  log(`agent tools in this image: ${Object.entries(installed).map(([id, t]) => `${id} ${t.installed ? t.version || 'yes' : 'no'}`).join(', ')}`);
+}
+/** The credential for one run: the key from Settings (fetched now, never stored), else .env, else a sign-in. */
+async function credentialFor(p) {
+  const entry = CATALOG.agents[p.id];
+  let key = null;
+  if ((entry?.credentials || []).some((c) => c.kind === 'key')) {
+    const r = await api('GET', `/api/v1/agent/runner/credential?backend=${encodeURIComponent(p.id)}`).catch(() => null);
+    if (r?.status === 200 && r.data?.key) key = r.data.key;
+  }
+  const home = p.loginHome ? p.loginHome(p.home(DATA)) : p.home(DATA);
+  return providers.credential(entry, { key, env: process.env, home, ownLogin: p.ownLogin(p.home(DATA)), loginDir: path.join(LOGINS, p.id), keyEnv: p.keyEnv });
+}
+async function report(active) {
+  const backends = {};
+  for (const [id, p] of Object.entries(providers.PROVIDERS)) {
+    const c = providers.credential(CATALOG.agents[id], { env: process.env, home: p.home(DATA), ownLogin: p.ownLogin(p.home(DATA)), loginDir: path.join(LOGINS, id), keyEnv: p.keyEnv });
+    backends[id] = { installed: !!installed[id]?.installed, version: installed[id]?.version ?? null, credential: c.kind, problem: installed[id]?.installed && p.problem ? p.problem(process.env) : null };
+  }
+  await api('POST', '/api/v1/agent/runner/report', { agent_id: AGENT, active, backends }).catch(() => {});
+}
+
+// ------------------------------------------------------------------ one run
+
+const children = new Set();
+const running = new Set(); // threads with a run in progress
+const queue = [];
+let settingsCache = { at: 0, v: null };
+async function runnerSettings() {
+  if (settingsCache.v && Date.now() - settingsCache.at < 5000) return settingsCache.v;
+  const r = await api('GET', '/api/v1/agent/runner');
+  if (r.status === 200) settingsCache = { at: Date.now(), v: r.data };
+  return settingsCache.v ?? { paused: true, paused_reason: 'server unreachable' };
+}
+const noted = new Map(); // thread -> day of the last "paused" note
+async function note(thread, text) {
+  const day = new Date().toDateString();
+  if (noted.get(thread) === day) return;
+  noted.set(thread, day);
+  await api('POST', '/api/v1/agent/runner/notice', { thread_id: thread, text }).catch(() => {});
+}
+
+function stopChild(child) {
+  if (child.exitCode != null) return Promise.resolve();
+  return new Promise((res) => {
+    child.once('exit', res);
+    try {
+      child.kill('SIGINT');
+    } catch {}
+    const t1 = setTimeout(() => {
+      try {
+        child.kill('SIGTERM');
+      } catch {}
+    }, GRACE_KILL.int);
+    const t2 = setTimeout(() => {
+      try {
+        child.kill('SIGKILL');
+      } catch {}
+    }, GRACE_KILL.int + GRACE_KILL.term);
+    child.once('exit', () => (clearTimeout(t1), clearTimeout(t2)));
+  });
+}
+
+/** Steps go to the thread at most every 1.5 s, ten at a time (agent.step events in the app; schemas/agent-step.v1.json). */
+function stepPoster(thread, lease, backend, model, task = null) {
+  let pending = [];
+  let timer = null;
+  const flush = async () => {
+    timer = null;
+    const batch = pending.splice(0, 10);
+    if (!batch.length) return;
+    await api('POST', '/api/v1/agent/runner/steps', { thread_id: thread, ...(task ? { task } : {}), backend, model: model.model || 'default', ...(model.tier ? { tier: model.tier } : {}), steps: batch }, { 'x-afs-lease': String(lease) }).catch(() => {});
+    if (pending.length) timer = setTimeout(flush, 1500);
+  };
+  return {
+    push(step) {
+      pending.push({ kind: step.kind, title: step.title, ...(step.tool ? { tool: step.tool } : {}) });
+      if (pending.length > 40) pending = pending.slice(-40);
+      if (!timer) timer = setTimeout(flush, 1500);
+    },
+    async end() {
+      clearTimeout(timer);
+      while (pending.length) await flush();
+    },
+  };
+}
+
+async function serve(offer) {
+  const m = offer.message;
+  const thread = m.thread_id;
+  const s = await runnerSettings();
+  if (s.paused) return note(thread, `Background agent paused: ${s.paused_reason || 'paused in Settings -> Agent'}. An interactive session can answer this.`);
+  // A daily limit only when the owner set one (none by default).
+  const capDay = s.max_usd_day == null ? null : Number(s.max_usd_day);
+  if (capDay != null && capDay > 0 && (await spentTodayAll()) >= capDay) return note(thread, `Background agent paused: today's limit ($${s.max_usd_day}) is spent. It resumes after midnight.`);
+  // An agent task: what it is, and that it is still open.
+  const isTask = m.action && m.action.type === 'agent_task' && /^t[0-9a-f]{12}$/.test(m.action.task || '');
+  let taskInfo = null;
+  if (isTask) {
+    const ti = await api('GET', `/api/v1/agent/tasks/${m.action.task}`).catch(() => null);
+    if (ti?.status !== 200 || !['offered', 'pending', 'claimed'].includes(ti.data?.task?.state)) return log(`thread ${thread}: task ${m.action.task} is ${ti?.data?.task?.state ?? 'gone'}; nothing to do`);
+    taskInfo = ti.data;
+  }
+  const p = providers.get(s.backend || CATALOG.default || 'claude-code');
+  if (!p) return note(thread, `The background agent can't use ${s.backend}: there is no adapter for it. Pick another in Settings -> Claude -> Background agent.`);
+  if (installed[p.id] && !installed[p.id].installed) return note(thread, `The background agent can't use ${p.title}: it isn't installed in the runner image (add ${p.id} to AFS_RUNNER_AGENT_CLIS and rebuild), or pick another in Settings -> Claude -> Background agent.`);
+  const problem = p.problem ? p.problem(process.env) : null;
+  if (problem) return note(thread, `The background agent can't use ${p.title}: ${problem}.`);
+  const cred = await credentialFor(p);
+  if (cred.kind === 'none' && p.id !== 'claude-code') return note(thread, `The background agent can't use ${p.title} yet: it has no credential. Set one up in Settings -> Claude -> Background agent.`);
+  const c = await api('POST', '/api/v1/agent/leases', { thread_id: thread, agent_id: AGENT });
+  if (c.status === 409) return log(`thread ${thread}: held by the ${c.data?.holder_mode} agent; dropped`);
+  if (c.status !== 200) return log(`thread ${thread}: claim failed (${c.status})`);
+  const lease = c.data.lease;
+  // An agent task runs in a session of its own (it starts from the server's state, not the chat's memory).
+  const session = isTask ? sessionFor(p, `${thread}:${taskInfo.task.id}:${(taskInfo.task.attempts ?? 0) + 1}`) : sessionFor(p, thread);
+  const runId = `${AGENT}:${Date.now().toString(36)}`;
+  let task = null;
+  if (isTask) {
+    const tm = providers.resolveModel(taskInfo.task.tier || 'normal', p.id, s.backend === p.id ? s.tiers || {} : {});
+    const cl = await api('POST', `/api/v1/agent/tasks/${taskInfo.task.id}/claim`, { provider: p.id, model: tm.model || 'default', tier: tm.tier || taskInfo.task.tier }, { 'x-afs-lease': String(lease.token) });
+    if (cl.status !== 200) {
+      log(`thread ${thread}: task ${taskInfo.task.id} could not be claimed (${cl.status} ${cl.data?.error ?? ''})`);
+      await api('POST', `/api/v1/agent/leases/${thread}/release`, {}, { 'x-afs-lease': String(lease.token) }).catch(() => {});
+      return;
+    }
+    const level = cl.data.consent?.level || 'names';
+    const view = path.join(process.env.TMPDIR || os.tmpdir(), 'afs-agent-view', cl.data.task.org);
+    fs.mkdirSync(view, { recursive: true, mode: 0o700 });
+    task = { id: cl.data.task.id, kind: cl.data.task.kind, org: cl.data.task.org, level, view, skill: cl.data.skill, model: tm };
+  }
+  // A conversation follows its consent level too (wave 4, DECISIONS 9): its level (Names by default) for the guard, and
+  // its own agent-view folder for the derivatives the owner allowed in it (afs read --thread, afs chat sheet).
+  let chatConsent = null;
+  if (!task) {
+    const cv = await api('GET', `/api/v1/agent/threads/${thread}/consent`).catch(() => null);
+    const level = cv?.status === 200 && ['local_only', 'names', 'samples', 'deep'].includes(cv.data?.consent?.level) ? cv.data.consent.level : 'names';
+    // An organization's conversation (Revise) reads that organization's sheets: its folder; any other conversation its own.
+    const orgId = /^o[0-9a-f]{12}$/.test(cv?.data?.consent?.org || '') ? cv.data.consent.org : null;
+    const view = path.join(process.env.TMPDIR || os.tmpdir(), 'afs-agent-view', orgId ?? `t${thread}`);
+    fs.mkdirSync(view, { recursive: true, mode: 0o700 });
+    chatConsent = { level, view };
+  }
+  const started = Date.now();
+  const home = p.home(DATA);
+  fs.mkdirSync(home, { recursive: true, mode: 0o700 });
+  if (cred.files?.length) providers.copyLogin(cred.files);
+  const childEnv = {
+    PATH: `${AFS_BIN}:${process.env.PATH}`, HOME: process.env.HOME || '/tmp', AFS_URL: BASE, AFS_TOKEN_FILE: TOKEN_FILE,
+    AFS_LEASE: String(lease.token), AFS_LEASE_THREAD: String(thread), AFS_AGENT_ID: AGENT, AFS_CACHE_DIR: '/tmp/afs-cache', AFS_CLAUDE_ROLE: 'runner',
+    AFS_VOLUMES: process.env.AFS_VOLUMES || '', AFS_HOST_ROOT: process.env.AFS_HOST_ROOT || '', DISABLE_UPDATES: '1', DISABLE_AUTOUPDATER: '1',
+    AFS_RUN: runId,
+    // An agent task's consent for the guard hook and the CLI: its level and its agent-view folder (Samples and Deep read
+    // only there), and which organization and task the afs calls serve (the server's ledger rows cite them).
+    ...(task ? { AFS_CONSENT: task.level, AFS_AGENT_VIEW: task.view, AFS_ORG: task.org, AFS_TASK: task.id } : {}),
+    ...(chatConsent ? { AFS_CONSENT: chatConsent.level, AFS_AGENT_VIEW: chatConsent.view, AFS_THREAD: String(thread) } : {}),
+    ...(process.env.TMPDIR ? { TMPDIR: process.env.TMPDIR } : {}),
+    // Claude Code's credential from .env (as since phase 3); the other tools' come from credentialFor.
+    ...(p.id === 'claude-code' && process.env.CLAUDE_CODE_OAUTH_TOKEN ? { CLAUDE_CODE_OAUTH_TOKEN: process.env.CLAUDE_CODE_OAUTH_TOKEN } : {}),
+    ...(p.id === 'claude-code' && process.env.ANTHROPIC_API_KEY ? { ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY } : {}),
+    ...cred.env,
+    // An egress proxy (Q13) and any other names the admin lists in AFS_RUNNER_CHILD_ENV.
+    ...Object.fromEntries(['HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY', ...(process.env.AFS_RUNNER_CHILD_ENV || '').split(',')]
+      .map((k) => k.trim()).filter((k) => k && process.env[k] != null && !/TOKEN|KEY|SECRET|PASSWORD/i.test(k)).map((k) => [k, process.env[k]])),
+  };
+  const kind = (m.action && m.action.type) || 'chat';
+  const run = {
+    repo: REPO, home, env: process.env, settings: s, thread, msg: m.id, kind, session, credential: cred, childEnv, view: task?.view ?? chatConsent?.view ?? null,
+    // A task runs on its tier's model (model-routing.v1); a thread's request on agent.runner.model.
+    model: task ? task.model : providers.resolveModel(s.model, p.id, s.backend === p.id ? s.tiers || {} : {}),
+    prompt: providers.promptFor({ thread, msg: m.id, kind, firstInSession: !session.resume, inline: p.inlineInstructions, repo: REPO, title: p.title, task, chat: chatConsent }),
+  };
+  try {
+    if (p.prepare) p.prepare(run);
+  } catch (e) {
+    log(`thread ${thread}: preparing ${p.id} failed: ${e.message}`);
+  }
+  await api('POST', `/api/v1/agent/threads/${thread}/status`, { status: 'working' }, { 'x-afs-lease': String(lease.token) });
+  const child = spawn(p.bin(process.env), p.argv(run), { cwd: REPO, env: { ...childEnv, ...p.env(run) }, stdio: ['ignore', 'pipe', 'pipe'] });
+  children.add(child);
+  const parser = p.parser();
+  const steps = stepPoster(thread, lease.token, p.id, run.model, task?.id ?? null);
+  let authFailed = false;
+  let stopped = null; // why the runner stopped the run itself (a limit)
+  let toolSteps = 0;
+  const maxTurns = Number(s.max_turns || 40);
+  const capRun = s.max_usd_run == null ? null : Number(s.max_usd_run);
+  const feed = providers.lineSplitter((ev) => {
+    for (const e of parser.feed(ev)) {
+      if (e.type === 'init') {
+        log(`thread ${thread}: ${p.id === 'claude-code' ? 'claude' : p.id} ${e.version ?? ''} tools=${(e.tools || []).join(',')} skills=${e.skills ?? 0}`);
+      } else if (e.type === 'session' && e.id && p.sessionMode === 'capture') {
+        session.native = e.id;
+        rememberSession(p, thread, session);
+      } else if (e.type === 'auth_error') {
+        authFailed = true;
+      } else if (e.type === 'step') {
+        steps.push(e);
+        if (e.kind !== 'think' && ++toolSteps > maxTurns && p.limits.turns === 'runner' && !stopped) {
+          stopped = `it reached the limit of ${maxTurns} steps`;
+          void stopChild(child);
+        }
+      } else if (e.type === 'usage' && e.usd != null && p.limits.usd === 'runner' && capRun != null && capRun > 0 && e.usd > capRun && !stopped) {
+        stopped = `it reached the per-request limit of $${capRun}`;
+        void stopChild(child);
+      }
+    }
+  });
+  child.stdout.on('data', (d) => feed(String(d)));
+  child.stderr.on('data', (d) => log(`thread ${thread}: ${String(d).trim().slice(0, 300)}`));
+  const timeoutMs = Number(s.timeout_s || 900) * 1000;
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    void stopChild(child);
+  }, timeoutMs);
+  // Fencing: if the lease is taken over, stop the run.
+  const fence = setInterval(async () => {
+    const l = await api('GET', `/api/v1/agent/leases/${thread}`).catch(() => null);
+    if (l?.status === 200 && (!l.data.lease || l.data.lease.token !== lease.token)) {
+      log(`thread ${thread}: lease lost (taken over); stopping the run`);
+      void stopChild(child);
+    }
+  }, 5000);
+  const code = await new Promise((res) => child.once('exit', (c) => res(c)));
+  clearTimeout(timer);
+  clearInterval(fence);
+  children.delete(child);
+  const result = parser.finish();
+  if (result) {
+    if (result.session && p.sessionMode === 'capture') session.native = result.session;
+    const run$ = record(p, thread, session, result);
+    // The server's spend ledger: this run, by thread, organization, task and day.
+    await api('POST', '/api/v1/agent/runner/spend', {
+      thread_id: thread, org: task?.org ?? null, task: task?.id ?? null, run: runId, backend: p.id, model: String(run.model.model || 'default').slice(0, 120),
+      ...(run.model.tier ? { tier: run.model.tier } : {}), usd: run$ ?? null, tokens_in: result.tokens?.input ?? 0, tokens_out: result.tokens?.output ?? 0,
+      cache_read: result.tokens?.cached ?? 0, turns: result.turns ?? 0, billing: billingOf(p, cred),
+    }).catch(() => {});
+    const tok = result.tokens ? `, ${result.tokens.input + result.tokens.output} tokens` : '';
+    log(`thread ${thread}: ${p.id} done in ${Math.round((Date.now() - started) / 1000)} s, ${result.turns} turns, ${run$ == null ? 'cost not reported' : `$${run$.toFixed(4)}`}${tok}${result.is_error ? ' (error)' : ''}` +
+      `${result.denials ? `, ${result.denials} permission denials` : ''}`);
+  } else rememberSession(p, thread, session);
+  if (authFailed) {
+    await api('POST', '/api/v1/agent/runner/pause', { reason: `auth: the ${p.title} credential was refused` });
+    settingsCache = { at: 0, v: null };
+  }
+  const ok = !!result && !result.is_error && !timedOut && !authFailed && !stopped;
+  // The task's attempt ends: done when its result validated (the server closed it), else back to the queue with why.
+  if (task) {
+    const why = timedOut ? `timed out after ${Math.round(timeoutMs / 60000)} min` : authFailed ? 'the credential was refused' : stopped ? `stopped: ${stopped}` : !result ? `exited ${code} without a result` : result.is_error ? 'the agent reported an error' : 'it finished without posting a valid result';
+    const fin = await api('POST', `/api/v1/agent/tasks/${task.id}/finish`, { ok, ...(ok ? {} : { reason: why.slice(0, 300) }) }, { 'x-afs-lease': String(lease.token) }).catch(() => null);
+    log(`thread ${thread}: task ${task.id} (${task.kind}) ${fin?.data?.task?.state ?? 'unknown'}${fin?.data?.task?.state === 'done' ? '' : ` (${why})`}`);
+  }
+  steps.push({ kind: ok ? 'done' : 'failed', title: ok ? 'Finished' : timedOut ? 'Timed out' : authFailed ? 'Could not sign in' : stopped ? 'Stopped at a limit' : 'Stopped with an error' });
+  await steps.end();
+  const cur = await api('GET', `/api/v1/agent/leases/${thread}`);
+  const stillMine = cur.status === 200 && cur.data.lease?.token === lease.token;
+  if (stillMine) {
+    const th = await api('GET', `/api/v1/agent/threads/${thread}`);
+    const replied = (th.data?.messages || []).some((x) => x.role === 'claude' && x.created_at >= started);
+    if (!replied) {
+      const text = timedOut ? `Failed: timed out after ${Math.round(timeoutMs / 60000)} min.`
+        : authFailed ? `Failed: the background agent could not sign in to ${p.title} (it is paused; check its credential in Settings -> Claude -> Background agent).`
+        : stopped ? `Stopped: ${stopped}. ${String(result?.text || '').slice(0, 2000)}`.trim()
+        : String(result?.text || `The background agent stopped without a reply (exit ${code}).`).slice(0, 20000);
+      // An agent task's conversation is the organization's: a task's run ends done or failed (never waiting on the owner).
+      const failed = timedOut || authFailed || stopped || result?.is_error || !result;
+      await api('POST', `/api/v1/agent/threads/${thread}/messages`, { text, status: failed ? 'failed' : task ? 'done' : 'needs_input' }, { 'x-afs-lease': String(lease.token) });
+    }
+    const st = await api('GET', `/api/v1/agent/threads/${thread}`);
+    if (!['needs_input'].includes(st.data?.thread?.status)) await api('POST', `/api/v1/agent/leases/${thread}/release`, {}, { 'x-afs-lease': String(lease.token) }).catch(() => {});
+  }
+}
+
+async function pump() {
+  const s = await runnerSettings().catch(() => ({ concurrency: 1 }));
+  const max = Math.max(1, Math.min(4, Number(s.concurrency || 1)));
+  while (queue.length && running.size < max) {
+    const i = queue.findIndex((o) => !running.has(o.message.thread_id));
+    if (i < 0) return;
+    const [o] = queue.splice(i, 1);
+    const t = o.message.thread_id;
+    running.add(t);
+    serve(o)
+      .catch((e) => log(`thread ${t}: ${e.message}`))
+      .finally(() => {
+        running.delete(t);
+        void pump();
+      });
+  }
+}
+
+// ------------------------------------------------------------------ the stream
+
+async function connectOnce() {
+  const ctrl = new AbortController();
+  let idle;
+  const arm = () => {
+    clearTimeout(idle);
+    idle = setTimeout(() => ctrl.abort(new Error('stream idle')), 45_000);
+  };
+  const r = await fetch(`${BASE}/api/v1/agent/stream?mode=runner&agent=${AGENT}`, { headers: { authorization: 'Bearer ' + token() }, signal: ctrl.signal });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  log(`connected as ${AGENT}`);
+  void runnerSettings().then((st) => report(st?.backend ?? null));
+  arm();
+  const dec = new TextDecoder();
+  let buf = '';
+  try {
+    for await (const c of r.body) {
+      arm();
+      buf += dec.decode(c, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim();
+        buf = buf.slice(i + 1);
+        if (!line) continue;
+        let ev;
+        try {
+          ev = JSON.parse(line);
+        } catch {
+          continue;
+        }
+        if (ev.type === 'message' && ev.message) {
+          if (queue.length >= 50) {
+            log(`queue full; thread ${ev.message.thread_id} left for later`);
+            continue;
+          }
+          queue.push(ev);
+          void pump();
+        } else if (ev.type === 'lease.changed') settingsCache = { at: 0, v: null };
+      }
+    }
+  } finally {
+    clearTimeout(idle);
+  }
+}
+
+let stopping = false;
+async function shutdown() {
+  if (stopping) return;
+  stopping = true;
+  log(`stopping: ${children.size} run(s) in progress`);
+  await Promise.all([...children].map((c) => stopChild(c)));
+  process.exit(0);
+}
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
+
+detectTools();
+setInterval(() => void runnerSettings().then((st) => report(st?.backend ?? null)).catch(() => {}), 300_000).unref();
+
+(async () => {
+  let backoff = 2000;
+  for (;;) {
+    try {
+      await connectOnce();
+      backoff = 2000;
+    } catch (e) {
+      log(`stream: ${e.message}`);
+    }
+    if (stopping) return;
+    await sleep(backoff);
+    backoff = Math.min(backoff * 2, 30_000);
+  }
+})();

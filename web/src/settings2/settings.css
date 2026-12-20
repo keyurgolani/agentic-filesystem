@@ -1,0 +1,1004 @@
+/* Settings (Lagoon 2, COMPONENTS §18, mockups 11 and 12): one navigation (the sidebar), a page title and a lead,
+   setting rows in cards, Connections as a list with a setup drawer, AI & Tools with meters. s2- prefix. */
+
+.s2 {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.s2-main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 26px 28px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.s2-narrow-top {
+  display: none;
+}
+.s2-head h2 {
+  margin: 0;
+  font: var(--t-title-l);
+  letter-spacing: var(--tr-title-l);
+}
+.s2-head p {
+  margin: 6px 0 0;
+  font: var(--t-body-l);
+  color: var(--text-2);
+  max-width: 72ch;
+}
+.s2-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1080px;
+}
+.s2-card {
+  max-width: 1080px;
+}
+.s2-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 280px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-1);
+}
+.s2-row:last-child {
+  border-bottom: 0;
+}
+.s2-row-t .t {
+  font-weight: 600;
+}
+.s2-row-t .h {
+  font-size: 12px;
+  color: var(--text-3);
+  margin-top: 2px;
+}
+.s2-row-c {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.s2-sub {
+  margin: 8px 0 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.s2-place {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-1);
+}
+.s2-place:last-child {
+  border-bottom: 0;
+}
+.s2-place .grow,
+.s2-check .grow,
+.s2-conn-top .grow {
+  flex: 1;
+  min-width: 0;
+}
+.s2-place .t {
+  font-weight: 600;
+}
+.s2-place .h {
+  font-size: 12px;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.s2-why {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  color: var(--text-2);
+}
+.s2-why > .ico {
+  color: var(--accent);
+  margin-top: 2px;
+}
+.s2-steps {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.s2-details {
+  max-width: 1080px;
+}
+.s2-details summary {
+  cursor: pointer;
+  color: var(--text-2);
+  font-weight: 600;
+  padding: 6px 0;
+}
+.s2-v1 {
+  padding: 0;
+  background: none;
+}
+.s2-v1 .settings-sec > h4,
+.s2-v1 .settings-sec > p {
+  display: none;
+}
+.s2-v1 .learned-group > h4,
+.s2-v1 .learned-group > h5,
+.s2-v1 .learned-group > b {
+  font: 600 12px/16px var(--font);
+  color: var(--text-3);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.s2-v1 .learned li {
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.s2-v1 .settings-sec {
+  border: 0;
+}
+.s2-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  max-width: 1080px;
+  margin-top: -8px;
+}
+.s2-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 10px;
+  font: var(--t-title-s);
+  font-size: 15px;
+}
+.s2-group .ico {
+  color: var(--text-2);
+}
+.s2-group small {
+  font: var(--t-sm);
+  color: var(--text-3);
+  margin-left: 2px;
+}
+.s2-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 1000px;
+}
+.s2-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--r-lg);
+  box-shadow: var(--e0);
+  background: var(--surface);
+}
+.s2-tile b {
+  font: 650 22px/26px var(--font);
+}
+.s2-list {
+  max-width: 1000px;
+  padding: 0;
+  overflow: hidden;
+}
+.s2-conn.s2-crow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 12px;
+  cursor: pointer;
+  position: relative;
+  min-width: 0;
+}
+.s2-crow + .s2-crow {
+  border-top: 1px solid var(--line-1);
+}
+@media (hover: hover) {
+  .s2-crow:hover {
+    background: var(--hover);
+  }
+}
+.s2-crow.on {
+  background: var(--accent-1);
+  box-shadow: inset 3px 0 0 var(--accent-9);
+}
+.s2-crow .grow {
+  flex: 1;
+  min-width: 0;
+}
+.s2-crow-name {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-1);
+  font: 600 14px/20px var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+.s2-crow p {
+  margin: 0;
+  font: var(--t-sm);
+  color: var(--text-3);
+}
+.s2-crow > .ui-status {
+  width: 200px;
+  flex: none;
+  white-space: normal;
+}
+.s2-crow .act {
+  width: 112px;
+  display: flex;
+  justify-content: flex-end;
+  flex: none;
+}
+.s2-crow .s2-test {
+  margin-top: 4px;
+  padding: 3px 7px;
+  display: inline-flex;
+  max-width: 100%;
+}
+.s2-none {
+  margin: 0;
+  padding: 14px;
+}
+.s2-conns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.s2-conns.with-drawer {
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+.s2-drawer {
+  position: sticky;
+  top: 0;
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--e2);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100vh - 120px);
+  overflow: auto;
+  animation: s2-drawer-in var(--dur-gentle) var(--ease-gentle);
+}
+@keyframes s2-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+.s2-drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-1);
+}
+.s2-drawer-head .grow {
+  flex: 1;
+  min-width: 0;
+}
+.s2-drawer-head h3 {
+  margin: 0;
+  font: var(--t-title);
+}
+.s2-drawer .s2-conn {
+  box-shadow: none;
+  padding: 0;
+  background: none;
+}
+.s2-drawer .s2-conn-top {
+  display: none;
+}
+.s2-drawer .s2-conn-what {
+  font: var(--t-body);
+}
+/* the detail card (ConnCard) as the drawer's body */
+.s2-conn {
+  padding: 12px 12px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.s2-conn-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.s2-conn-ic {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-md);
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.s2-conn-what {
+  margin: 0;
+  color: var(--text-2);
+  font: var(--t-body);
+}
+.s2-conn-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--text-3);
+  font: var(--t-sm);
+}
+.s2-conn-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.s2-conn-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.s2-test {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  padding: 7px 9px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.s2-test .ico {
+  margin-top: 2px;
+  flex: none;
+}
+.s2-test.ok {
+  background: var(--ok-3);
+  color: var(--ok-11);
+}
+.s2-test.bad {
+  background: var(--danger-3);
+  color: var(--danger-11);
+}
+.s2-pnav {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-1);
+  scrollbar-width: none;
+}
+.s2-key,
+.s2-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.s2-inline {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.s2-inline .grow {
+  flex: 1;
+  min-width: 140px;
+}
+.s2-also {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 12px;
+  max-width: 1080px;
+}
+.s2-add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  max-width: 1080px;
+  flex-wrap: wrap;
+}
+.s2-add label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.s2-add .grow {
+  flex: 1;
+  min-width: 200px;
+}
+.s2-select {
+  height: 32px;
+  border-radius: var(--r-sm);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--field);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0 8px;
+  font: inherit;
+}
+.s2-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.s2-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+}
+.s2-hw {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 1000px;
+}
+.s2-hw .ui-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--e0);
+}
+.s2-hw-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+  font: var(--t-sm);
+}
+.s2-hw b {
+  font: 650 22px/26px var(--font);
+}
+.s2-hw b span {
+  font: var(--t-body);
+  color: var(--text-2);
+}
+.s2-hw .ui-status b {
+  font: 600 15px/20px var(--font);
+}
+.s2-hw .ui-muted {
+  font: var(--t-sm);
+}
+.s2-caps-h {
+  margin-bottom: -10px;
+}
+.s2-caps {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  max-width: 1000px;
+}
+.s2-cap {
+  display: grid;
+  grid-template-columns: 36px minmax(160px, 1fr) minmax(200px, auto) 150px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px 12px 12px;
+}
+.s2-cap + .s2-cap {
+  border-top: 1px solid var(--line-1);
+}
+.s2-cap .s2-conn-ic {
+  width: 36px;
+  height: 36px;
+}
+.s2-cap.running {
+  background: var(--accent-1);
+}
+.s2-cap.bad {
+  background: color-mix(in oklab, var(--danger-3) 40%, transparent);
+}
+.s2-cap-what,
+.s2-cap-how {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.s2-cap-what b {
+  font: 600 14px/20px var(--font);
+}
+.s2-cap-what .ui-muted {
+  font: var(--t-sm);
+}
+.s2-cap-how .ui-mono {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.s2-model {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.s2-model code {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 2px 7px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+  color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.s2-cap-act {
+  justify-self: end;
+}
+.s2-install {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+  font: var(--t-sm);
+}
+.s2-isteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.s2-isteps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+  font: 550 12px/16px var(--font);
+}
+.s2-isteps li.done {
+  color: var(--ok-11);
+}
+.s2-isteps li.on {
+  color: var(--text-1);
+}
+.s2-isteps .ui-spin {
+  width: 12px;
+  height: 12px;
+}
+.s2-cap-fallback {
+  grid-column: 2 / -1;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+  font-size: 12px;
+  color: var(--text-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.s2-cmd {
+  display: block;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: var(--canvas);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  user-select: all;
+}
+@media (max-width: 760px) {
+  .s2-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .s2-conns.with-drawer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .s2-crow {
+    flex-wrap: wrap;
+  }
+  .s2-crow > .ui-status {
+    width: auto;
+  }
+  .s2-crow .act {
+    width: auto;
+  }
+  .s2-main {
+    padding: 16px 16px 32px;
+  }
+  .s2-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .s2-hw {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .s2-install {
+    grid-column: 1 / -1;
+  }
+  .s2-cap {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+  }
+  .s2-cap-how {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+  .s2-cap-fallback {
+    grid-column: 1 / -1;
+  }
+}
+/* AI & Tools -> a capability's Choices (Choices.tsx): every way to do it, grouped by where it runs. */
+.s2-choices-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--accent-11);
+  font: 550 12px/16px var(--font);
+  cursor: pointer;
+}
+.s2-choices-toggle:focus-visible {
+  outline: 2px solid var(--accent-9);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.s2-choices {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+}
+.s2-choices-lead {
+  margin: 0;
+  font: var(--t-sm);
+  color: var(--text-2);
+}
+.s2-choice-group {
+  display: flex;
+  flex-direction: column;
+}
+.s2-choice-group h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font: 600 12px/16px var(--font);
+  color: var(--text-2);
+}
+.s2-choice-note {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.s2-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+}
+.s2-choice + .s2-choice {
+  border-top: 1px solid var(--line-1);
+}
+.s2-choice.on {
+  background: var(--accent-1);
+}
+.s2-choice .grow {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.s2-choice b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font: 600 13px/18px var(--font);
+}
+.s2-choice .ui-muted {
+  font-size: 12px;
+}
+.s2-choice.planned b,
+.s2-choice.planned .ui-muted {
+  color: var(--text-3);
+}
+.s2-choice-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 10px;
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+.s2-choice-facts dt {
+  color: var(--text-3);
+}
+.s2-choice-facts dd {
+  margin: 0;
+  color: var(--text-2);
+}
+.s2-choice-docs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  font-size: 12px;
+  color: var(--accent-11);
+}
+.s2-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.s2-setup p {
+  margin: 0;
+}
+.s2-setup-f {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: 550 12px/16px var(--font);
+  color: var(--text-2);
+}
+@media (max-width: 760px) {
+  .s2-choices {
+    grid-column: 1 / -1;
+    padding: 10px;
+  }
+  .s2-choice {
+    flex-wrap: wrap;
+    padding: 8px 4px;
+  }
+  .s2-choice-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .s2-choice-facts dd {
+    margin-bottom: 4px;
+  }
+}
+.s2-new {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  max-width: 75ch;
+}
+
+/* Settings -> Claude -> Background agent (AgentBackends.tsx): one row per agent tool, its capabilities, and details. */
+.s2-agents {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.s2-agents-lead,
+.s2-agents-foot {
+  margin: 0;
+  font: var(--t-sm);
+}
+.s2-agent {
+  padding: 10px 12px;
+  min-width: 0;
+}
+.s2-agent + .s2-agent {
+  border-top: 1px solid var(--line-1);
+}
+.s2-agent.on {
+  background: var(--accent-1);
+  box-shadow: inset 3px 0 0 var(--accent-9);
+}
+.s2-agent-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.s2-agent-top .grow {
+  flex: 1;
+  min-width: 0;
+}
+.s2-agent-top p {
+  margin: 0;
+  font: var(--t-sm);
+  color: var(--text-3);
+}
+.s2-agent-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font: 600 14px/20px var(--font);
+}
+.s2-agent-name .ui-muted {
+  font-weight: 400;
+  font-size: 12px;
+}
+.s2-agent-top > .ui-status {
+  width: 190px;
+  flex: none;
+  white-space: normal;
+}
+.s2-agent-top .act {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.s2-agent-caps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0 46px;
+  font-size: 12px;
+}
+.s2-agent-det {
+  margin: 10px 0 2px 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  max-width: 80ch;
+}
+.s2-agent-det p {
+  margin: 0;
+}
+.s2-agent-warn {
+  margin: 4px 0 0;
+  color: var(--warn-11);
+  font-size: 12px;
+}
+.s2-tiers {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.s2-agent-docs a {
+  color: var(--accent-11);
+}
+@media (max-width: 760px) {
+  .s2-agent-top {
+    flex-wrap: wrap;
+  }
+  .s2-agent-top > .ui-status {
+    width: auto;
+  }
+  .s2-agent-top .act {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .s2-agent-top .act .ui-field-row {
+    min-height: 44px;
+  }
+  .s2-agent-top p.ui-ell {
+    white-space: normal;
+  }
+  .s2-agent-caps,
+  .s2-agent-det {
+    margin-left: 0;
+  }
+}
+
+/* Spending (Claude-first wave 2): optional money limits, today's spend, the routing by difficulty. */
+.s2-spend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.s2-spend-today {
+  margin: 0;
+  font: var(--t-sm);
+  color: var(--text-2);
+}
+.s2-limit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line-1);
+}
+.s2-limit-t {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: var(--t-sm);
+}
+.s2-limit-c {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.s2-limit-c .ui-input {
+  width: 110px;
+}
+.s2-limit-c > .ui-num {
+  min-width: 64px;
+  font: var(--t-sm);
+  color: var(--text-2);
+}
+.s2-limit-src {
+  width: 100%;
+  font-size: 12px;
+}
+.s2-route {
+  padding-top: 8px;
+  border-top: 1px solid var(--line-1);
+  font: var(--t-sm);
+}
+.s2-route ul {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* What Claude may see, per place */
+.s2-places {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font: var(--t-sm);
+}
+.s2-places-l {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.s2-places-l li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.s2-places-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.s2-places-add .ui-input {
+  flex: 1 1 240px;
+}
+/* Why the easy tier is off and how to run its test (wave 4, WP-C12b). */
+.s2-route-why {
+  margin: 6px 0 0;
+  font: var(--t-sm);
+  color: var(--text-2);
+}

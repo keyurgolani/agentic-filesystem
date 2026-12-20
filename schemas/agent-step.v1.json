@@ -1,0 +1,109 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/agent-step.v1.json",
+ "title": "One step of an agent's work, for the live view of what it is doing (the event agent.step): a step of a thread's run, or of an agent task's run (then with its task).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "n",
+  "kind",
+  "title",
+  "at"
+ ],
+ "anyOf": [
+  {
+   "required": [
+    "task"
+   ]
+  },
+  {
+   "required": [
+    "thread"
+   ]
+  }
+ ],
+ "properties": {
+  "task": {
+   "type": "string",
+   "pattern": "^t[0-9a-f]{12}$",
+   "description": "the agent task (agent-task.v1) this step serves; absent for a thread's own request"
+  },
+  "org": {
+   "type": "string",
+   "pattern": "^o[0-9a-f]{12}$"
+  },
+  "thread": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "description": "the conversation the step belongs to (an agent task runs in its organization's thread)"
+  },
+  "n": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "kind": {
+   "enum": [
+    "look",
+    "read",
+    "tool",
+    "write",
+    "think",
+    "wait",
+    "done",
+    "failed"
+   ]
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 160,
+   "description": "plain words: \"Looking at sheet 3 of 8 (48 photos)\""
+  },
+  "tool": {
+   "type": "string",
+   "maxLength": 60,
+   "description": "the afs subcommand, never its arguments (they may hold names)"
+  },
+  "derivatives": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "ledger rows this step added"
+  },
+  "spent": {
+   "$ref": "spend.v1.json#/$defs/amount"
+  },
+  "model": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "provider",
+    "model"
+   ],
+   "description": "Which agent provider and model made a contribution (every verdict records it).",
+   "properties": {
+    "provider": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,40}$"
+    },
+    "model": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "tier": {
+     "enum": [
+      "easy",
+      "normal",
+      "hard"
+     ],
+     "description": "Difficulty tier (model-routing.v1): easy = bulk checks (Haiku-class), normal = judgment (Sonnet-class), hard = the hardest calls (Opus-class)."
+    }
+   }
+  },
+  "at": {
+   "type": "integer"
+  }
+ }
+}

@@ -1,0 +1,448 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/integrations-catalog.v2.json",
+ "title": "The integrations catalog (manifests/integrations.json): kinds, and the uses with every way to do each",
+ "description": "Version 2 adds, on every kind, where it runs and the protocol its client speaks; on cloud kinds the vendor's own hosts, suggested models, what leaves the machine and a pricing note; and `uses`, the choices Settings -> AI & Tools shows per capability (built in, on your network, cloud, planned). Version 1 files have no `uses` and no `where`.",
+ "type": "object",
+ "required": [
+  "version",
+  "kinds",
+  "uses"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "version": {
+   "const": 2
+  },
+  "description": {
+   "type": "string"
+  },
+  "kinds": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "$ref": "#/$defs/kind"
+   }
+  },
+  "uses": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "#/$defs/use"
+   }
+  }
+ },
+ "$defs": {
+  "cap": {
+   "type": "string",
+   "pattern": "^[a-z]+(\\.[a-z_]+)+$"
+  },
+  "kind": {
+   "type": "object",
+   "required": [
+    "title",
+    "category",
+    "value",
+    "where",
+    "auth"
+   ],
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "category": {
+     "type": "string"
+    },
+    "value": {
+     "enum": [
+      "D",
+      "F"
+     ]
+    },
+    "where": {
+     "enum": [
+      "local",
+      "network",
+      "cloud"
+     ],
+     "description": "local: on this machine without a service (Docker mounts, snapshots); network: a service you run (on this machine or your network); cloud: a vendor's service on the internet."
+    },
+    "protocol": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,30}$",
+     "description": "What the worker's client speaks (integrations/__init__.py PROTOCOLS); kinds with a client of their own may leave it out."
+    },
+    "hosts": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "pattern": "^(\\*\\.)?[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+     },
+     "description": "A cloud kind's own hosts ('*.' for its customers' subdomains): the only ones its client may reach, over HTTPS."
+    },
+    "auth": {
+     "type": "object",
+     "required": [
+      "kind"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "none",
+        "header",
+        "bearer",
+        "token",
+        "basic",
+        "web_password",
+        "query"
+       ]
+      },
+      "header": {
+       "type": "string"
+      },
+      "prefix": {
+       "type": "string"
+      },
+      "optional": {
+       "type": "boolean"
+      },
+      "optional_bearer": {
+       "type": "boolean"
+      },
+      "alt": {
+       "type": "string"
+      },
+      "fields": {
+       "type": "array",
+       "items": {
+        "enum": [
+         "api_key",
+         "token",
+         "username",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "provides": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "cap"
+      ],
+      "properties": {
+       "cap": {
+        "$ref": "#/$defs/cap"
+       },
+       "trust": {
+        "enum": [
+         "read",
+         "metadata",
+         "write"
+        ]
+       },
+       "needs_auth": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    "data_leaves": {
+     "type": "string",
+     "maxLength": 300,
+     "description": "In plain words, what leaves the machine when this is used."
+    },
+    "docs_url": {
+     "type": "string",
+     "pattern": "^https://"
+    },
+    "licence": {
+     "type": "string",
+     "maxLength": 200
+    },
+    "pricing": {
+     "type": "string",
+     "maxLength": 240
+    },
+    "content_notice": {
+     "type": "boolean"
+    },
+    "needs_address": {
+     "type": "boolean",
+     "description": "A cloud kind whose address is the admin's own resource (Azure)."
+    },
+    "defaults": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "base_url": {
+       "type": "string",
+       "pattern": "^https://[a-z0-9.-]+(/[A-Za-z0-9._/-]*)?$"
+      },
+      "models": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+       }
+      }
+     }
+    },
+    "chat": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "max_tokens_field": {
+       "enum": [
+        "max_tokens",
+        "max_completion_tokens"
+       ]
+      },
+      "temperature": {
+       "type": "boolean"
+      },
+      "min_tokens": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    },
+    "rate": {
+     "type": "number",
+     "minimum": 0.1,
+     "maximum": 50
+    },
+    "keep_results": {
+     "type": "boolean"
+    },
+    "status": {
+     "enum": [
+      "ready",
+      "planned"
+     ]
+    }
+   },
+   "if": {
+    "properties": {
+     "where": {
+      "const": "cloud"
+     }
+    },
+    "required": [
+     "where"
+    ]
+   },
+   "then": {
+    "required": [
+     "protocol",
+     "hosts",
+     "data_leaves",
+     "docs_url",
+     "pricing",
+     "defaults"
+    ],
+    "properties": {
+     "content_notice": {
+      "const": true
+     }
+    }
+   }
+  },
+  "choice": {
+   "type": "object",
+   "required": [
+    "id",
+    "where",
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9][a-z0-9-]{0,40}$"
+    },
+    "title": {
+     "type": "string",
+     "maxLength": 80
+    },
+    "where": {
+     "enum": [
+      "builtin",
+      "local",
+      "network",
+      "cloud"
+     ]
+    },
+    "status": {
+     "enum": [
+      "ready",
+      "planned"
+     ]
+    },
+    "kind": {
+     "type": "string",
+     "description": "A kind in `kinds` (set up through Connections)."
+    },
+    "provider": {
+     "type": "string",
+     "description": "A built-in provider's id (the worker's registry)."
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "port": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 65535
+    },
+    "models": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "docs_url": {
+     "type": "string",
+     "pattern": "^https://"
+    },
+    "licence": {
+     "type": "string"
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "where": {
+        "const": "builtin"
+       },
+       "status": {
+        "const": "ready"
+       }
+      },
+      "required": [
+       "where",
+       "status"
+      ]
+     },
+     "then": {
+      "required": [
+       "provider",
+       "title"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "where": {
+        "enum": [
+         "local",
+         "network",
+         "cloud"
+        ]
+       },
+       "status": {
+        "const": "ready"
+       }
+      },
+      "required": [
+       "where",
+       "status"
+      ]
+     },
+     "then": {
+      "required": [
+       "kind"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "status": {
+        "const": "planned"
+       }
+      },
+      "required": [
+       "status"
+      ]
+     },
+     "then": {
+      "required": [
+       "title",
+       "note"
+      ]
+     }
+    }
+   ]
+  },
+  "use": {
+   "type": "object",
+   "required": [
+    "id",
+    "title",
+    "caps",
+    "what",
+    "choices"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,30}$"
+    },
+    "title": {
+     "type": "string",
+     "maxLength": 80
+    },
+    "what": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "caps": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/cap"
+     }
+    },
+    "pin": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/cap"
+     },
+     "description": "The capabilities whose setting (providers.<cap>) 'Use this' sets. Without it every connected choice is used (mode all)."
+    },
+    "mode": {
+     "enum": [
+      "one",
+      "all"
+     ]
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "cloud_note": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "choices": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/choice"
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,485 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/organization.v1.json",
+ "title": "An organization (GET /api/v1/organizations[/:id]): a saved organize session with one server-side state machine (PRODUCT.md §3.1).",
+ "type": "object",
+ "required": [
+  "id",
+  "title",
+  "scope",
+  "lenses",
+  "sections",
+  "stage",
+  "state",
+  "status",
+  "revisions",
+  "comments",
+  "answers",
+  "plans",
+  "created_at",
+  "updated_at"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^o[0-9a-f]{12}$"
+  },
+  "title": {
+   "type": "string"
+  },
+  "scope": {
+   "type": "object",
+   "required": [
+    "folders"
+   ],
+   "properties": {
+    "folders": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^/",
+      "maxLength": 4096
+     }
+    }
+   }
+  },
+  "lenses": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "files",
+     "photos"
+    ]
+   }
+  },
+  "sections": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "lens",
+     "folder"
+    ],
+    "properties": {
+     "lens": {
+      "enum": [
+       "files",
+       "photos"
+      ]
+     },
+     "folder": {
+      "type": "string",
+      "pattern": "^/",
+      "maxLength": 4096
+     },
+     "source": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "photos_job",
+         "files_run"
+        ]
+       },
+       "id": {
+        "type": "integer"
+       }
+      }
+     },
+     "phase": {
+      "enum": [
+       "understanding",
+       "paused",
+       "clarifying",
+       "failed",
+       "ready",
+       "nothing"
+      ]
+     },
+     "detail": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "questions": {
+      "type": "integer"
+     },
+     "pending": {
+      "type": "integer"
+     },
+     "progress": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "heartbeat_at": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "plan": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "stage": {
+   "enum": [
+    "understand",
+    "clarify",
+    "propose",
+    "refine",
+    "apply",
+    "done"
+   ]
+  },
+  "state": {
+   "enum": [
+    "created",
+    "understanding",
+    "clarifying",
+    "proposing",
+    "ready",
+    "refining",
+    "approved",
+    "applying",
+    "done",
+    "done_with_skips",
+    "failed",
+    "undoing",
+    "undone",
+    "paused",
+    "stale",
+    "archived"
+   ]
+  },
+  "previous_state": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "status": {
+   "type": "object",
+   "required": [
+    "tone",
+    "text",
+    "running",
+    "needs_you"
+   ],
+   "description": "The one line every view shows (PRODUCT.md §4.5).",
+   "properties": {
+    "tone": {
+     "enum": [
+      "ok",
+      "warn",
+      "danger",
+      "info",
+      "run",
+      "claude",
+      "neutral"
+     ]
+    },
+    "text": {
+     "type": "string"
+    },
+    "ring": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0,
+     "maximum": 1
+    },
+    "running": {
+     "type": "boolean"
+    },
+    "needs_you": {
+     "type": "boolean"
+    },
+    "since": {
+     "type": "integer",
+     "description": "Running work silent since (ms): Not responding."
+    },
+    "undo": {
+     "type": "boolean"
+    },
+    "questions": {
+     "type": "integer"
+    }
+   }
+  },
+  "progress": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "properties": {
+    "done": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "total": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "rate": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "eta_s": {
+     "type": [
+      "number",
+      "null"
+     ]
+    }
+   }
+  },
+  "heartbeat_at": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "questions_open": {
+   "type": "integer"
+  },
+  "answers": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "question",
+     "at"
+    ],
+    "properties": {
+     "question": {
+      "type": "integer"
+     },
+     "value": {},
+     "state": {
+      "type": "string"
+     },
+     "at": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "assumptions": {
+   "type": "array"
+  },
+  "revisions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "n",
+     "at",
+     "by"
+    ],
+    "properties": {
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "at": {
+      "type": "integer"
+     },
+     "by": {
+      "enum": [
+       "worker",
+       "claude",
+       "user"
+      ]
+     },
+     "plan_id": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "counts": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "summary": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "comments": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "text",
+     "at",
+     "state"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "node": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "text": {
+      "type": "string"
+     },
+     "at": {
+      "type": "integer"
+     },
+     "state": {
+      "enum": [
+       "pending",
+       "sent",
+       "resolved"
+      ]
+     },
+     "revision": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "edits": {
+   "type": "array",
+   "description": "Direct edits to the proposal (wave 2)."
+  },
+  "plans": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "state"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "section": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string"
+     },
+     "counts": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "ops": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "history": {
+   "type": "array",
+   "description": "Earlier rounds (Look again after Done): their plans and how they ended."
+  },
+  "plan_id": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "thread_id": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "detail": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "error": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "origin": {
+   "enum": [
+    "app",
+    "migrated",
+    "v1"
+   ]
+  },
+  "understood_at": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "proposed_at": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "stale": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "properties": {
+    "since": {
+     "type": "integer"
+    },
+    "changed": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    }
+   }
+  },
+  "created_at": {
+   "type": "integer"
+  },
+  "updated_at": {
+   "type": "integer"
+  },
+  "archived_at": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  }
+ }
+}

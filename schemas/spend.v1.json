@@ -1,0 +1,120 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/spend.v1.json",
+ "title": "Spend so far, an estimate and an optional limit, per conversation, organization, task or day (DECISIONS 4).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "scope",
+  "spent"
+ ],
+ "$defs": {
+  "amount": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "usd": {
+     "type": "number",
+     "minimum": 0
+    },
+    "tokens_in": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "tokens_out": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "cache_read": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "images": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "runs": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "low": {
+     "type": "number",
+     "minimum": 0
+    },
+    "high": {
+     "type": "number",
+     "minimum": 0
+    }
+   }
+  }
+ },
+ "properties": {
+  "scope": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kind",
+    "id"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "thread",
+      "organization",
+      "task",
+      "run",
+      "day"
+     ]
+    },
+    "id": {
+     "type": "string",
+     "maxLength": 80
+    }
+   }
+  },
+  "spent": {
+   "$ref": "#/$defs/amount"
+  },
+  "estimate": {
+   "oneOf": [
+    {
+     "$ref": "#/$defs/amount"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "always shown (transparency), per tier when known"
+  },
+  "by_tier": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "easy": {
+     "$ref": "#/$defs/amount"
+    },
+    "normal": {
+     "$ref": "#/$defs/amount"
+    },
+    "hard": {
+     "$ref": "#/$defs/amount"
+    }
+   }
+  },
+  "limit": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "description": "null by default: no money cap unless the owner sets one"
+  },
+  "api_equivalent": {
+   "type": "boolean",
+   "description": "true on a subscription token: the amounts are API-equivalent"
+  },
+  "at": {
+   "type": "integer"
+  }
+ }
+}

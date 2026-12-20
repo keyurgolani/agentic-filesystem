@@ -1,0 +1,491 @@
+{
+ "valid": [
+  {
+   "recipe": "household-v1",
+   "why": "Statements and tax forms across five domains.",
+   "evidence": [
+    "cluster:doc-1"
+   ],
+   "top": "family",
+   "families": {
+    "documents": {
+     "levels": [
+      {
+       "facet": "domain"
+      },
+      {
+       "facet": "entity",
+       "min_group": 3,
+       "otherwise": null
+      },
+      {
+       "facet": "period",
+       "granularity": "year",
+       "only_if_over": 25
+      }
+     ],
+     "name_style": {
+      "date": "YYYY",
+      "case": "Title"
+     }
+    },
+    "photos": {
+     "levels": [
+      {
+       "facet": "fixed",
+       "name": "Photos"
+      },
+      {
+       "facet": "event",
+       "group": "Events",
+       "by_year": true,
+       "otherwise": "Everyday"
+      },
+      {
+       "facet": "content",
+       "threshold": 60
+      }
+     ],
+     "options": {
+      "max_folder": 500
+     }
+    },
+    "code": {
+     "levels": [
+      {
+       "facet": "fixed",
+       "name": "Code"
+      },
+      {
+       "facet": "unit"
+      }
+     ]
+    }
+   },
+   "limits": {
+    "max_depth": 4,
+    "top_breadth": [
+     3,
+     12
+    ],
+    "split_over": 25,
+    "min_folder": 3
+   },
+   "existing": {
+    "mode": "extend",
+    "anchors": [
+     "Taxes",
+     "Medical"
+    ]
+   },
+   "units": {
+    "move_whole": "ask"
+   },
+   "rename": {
+    "kinds": {}
+   }
+  },
+  {
+   "recipe": "photos-only",
+   "top": "none",
+   "families": {
+    "photos": {
+     "levels": [
+      {
+       "facet": "event"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "recipe": "household-v1",
+    "why": "Statements and tax forms across five domains.",
+    "evidence": [
+     "cluster:doc-1"
+    ],
+    "top": "family",
+    "families": {},
+    "limits": {
+     "max_depth": 4,
+     "top_breadth": [
+      3,
+      12
+     ],
+     "split_over": 25,
+     "min_folder": 3
+    },
+    "existing": {
+     "mode": "extend",
+     "anchors": [
+      "Taxes",
+      "Medical"
+     ]
+    },
+    "units": {
+     "move_whole": "ask"
+    },
+    "rename": {
+     "kinds": {}
+    }
+   },
+   "at least 1"
+  ],
+  [
+   {
+    "recipe": "household-v1",
+    "why": "Statements and tax forms across five domains.",
+    "evidence": [
+     "cluster:doc-1"
+    ],
+    "top": "family",
+    "families": {
+     "documents": {
+      "levels": [
+       {
+        "facet": "domain"
+       },
+       {
+        "facet": "entity",
+        "min_group": 3,
+        "otherwise": null
+       },
+       {
+        "facet": "period",
+        "granularity": "year",
+        "only_if_over": 25
+       }
+      ],
+      "name_style": {
+       "date": "YYYY",
+       "case": "Title"
+      }
+     },
+     "photos": {
+      "levels": [
+       {
+        "facet": "fixed",
+        "name": "Photos"
+       },
+       {
+        "facet": "event",
+        "group": "Events",
+        "by_year": true,
+        "otherwise": "Everyday"
+       },
+       {
+        "facet": "content",
+        "threshold": 60
+       }
+      ],
+      "options": {
+       "max_folder": 500
+      }
+     },
+     "code": {
+      "levels": [
+       {
+        "facet": "fixed",
+        "name": "Code"
+       },
+       {
+        "facet": "path"
+       }
+      ]
+     }
+    },
+    "limits": {
+     "max_depth": 4,
+     "top_breadth": [
+      3,
+      12
+     ],
+     "split_over": 25,
+     "min_folder": 3
+    },
+    "existing": {
+     "mode": "extend",
+     "anchors": [
+      "Taxes",
+      "Medical"
+     ]
+    },
+    "units": {
+     "move_whole": "ask"
+    },
+    "rename": {
+     "kinds": {}
+    }
+   },
+   "does not match"
+  ],
+  [
+   {
+    "recipe": "household-v1",
+    "why": "Statements and tax forms across five domains.",
+    "evidence": [
+     "cluster:doc-1"
+    ],
+    "top": "family",
+    "families": {
+     "documents": {
+      "levels": [
+       {
+        "facet": "domain"
+       },
+       {
+        "facet": "entity",
+        "min_group": 3,
+        "otherwise": null
+       },
+       {
+        "facet": "period",
+        "granularity": "year",
+        "only_if_over": 25
+       }
+      ],
+      "name_style": {
+       "date": "YYYY",
+       "case": "Title"
+      }
+     },
+     "photos": {
+      "levels": [
+       {
+        "facet": "fixed",
+        "name": "Photos"
+       },
+       {
+        "facet": "event",
+        "group": "Events",
+        "by_year": true,
+        "otherwise": "Everyday"
+       },
+       {
+        "facet": "content",
+        "threshold": 60
+       }
+      ],
+      "options": {
+       "max_folder": 500
+      }
+     },
+     "code": {
+      "levels": [
+       {
+        "facet": "fixed",
+        "name": "Code"
+       },
+       {
+        "facet": "unit"
+       }
+      ]
+     }
+    },
+    "limits": {
+     "max_depth": 9,
+     "top_breadth": [
+      3,
+      12
+     ],
+     "split_over": 25,
+     "min_folder": 3
+    },
+    "existing": {
+     "mode": "extend",
+     "anchors": [
+      "Taxes",
+      "Medical"
+     ]
+    },
+    "units": {
+     "move_whole": "ask"
+    },
+    "rename": {
+     "kinds": {}
+    }
+   },
+   "above"
+  ],
+  [
+   {
+    "recipe": "household-v1",
+    "why": "Statements and tax forms across five domains.",
+    "evidence": [
+     "cluster:doc-1"
+    ],
+    "top": "family",
+    "families": {
+     "documents": {
+      "levels": [
+       {
+        "facet": "domain",
+        "path": "/srv/x"
+       },
+       {
+        "facet": "entity",
+        "min_group": 3,
+        "otherwise": null
+       },
+       {
+        "facet": "period",
+        "granularity": "year",
+        "only_if_over": 25
+       }
+      ],
+      "name_style": {
+       "date": "YYYY",
+       "case": "Title"
+      }
+     },
+     "photos": {
+      "levels": [
+       {
+        "facet": "fixed",
+        "name": "Photos"
+       },
+       {
+        "facet": "event",
+        "group": "Events",
+        "by_year": true,
+        "otherwise": "Everyday"
+       },
+       {
+        "facet": "content",
+        "threshold": 60
+       }
+      ],
+      "options": {
+       "max_folder": 500
+      }
+     },
+     "code": {
+      "levels": [
+       {
+        "facet": "fixed",
+        "name": "Code"
+       },
+       {
+        "facet": "unit"
+       }
+      ]
+     }
+    },
+    "limits": {
+     "max_depth": 4,
+     "top_breadth": [
+      3,
+      12
+     ],
+     "split_over": 25,
+     "min_folder": 3
+    },
+    "existing": {
+     "mode": "extend",
+     "anchors": [
+      "Taxes",
+      "Medical"
+     ]
+    },
+    "units": {
+     "move_whole": "ask"
+    },
+    "rename": {
+     "kinds": {}
+    }
+   },
+   "unknown field"
+  ],
+  [
+   {
+    "recipe": "household-v1",
+    "why": "Statements and tax forms across five domains.",
+    "evidence": [
+     "cluster:doc-1"
+    ],
+    "top": "family",
+    "families": {
+     "documents": {
+      "levels": [
+       {
+        "facet": "domain"
+       },
+       {
+        "facet": "entity",
+        "min_group": 3,
+        "otherwise": null
+       },
+       {
+        "facet": "period",
+        "granularity": "year",
+        "only_if_over": 25
+       }
+      ],
+      "name_style": {
+       "date": "YYYY",
+       "case": "Title"
+      }
+     },
+     "photos": {
+      "levels": [
+       {
+        "facet": "fixed",
+        "name": "Photos"
+       },
+       {
+        "facet": "event",
+        "group": "Events",
+        "by_year": true,
+        "otherwise": "Everyday"
+       },
+       {
+        "facet": "content",
+        "threshold": 60
+       }
+      ],
+      "options": {
+       "max_folder": 500
+      }
+     },
+     "code": {
+      "levels": [
+       {
+        "facet": "fixed",
+        "name": "Code"
+       },
+       {
+        "facet": "unit"
+       }
+      ]
+     }
+    },
+    "limits": {
+     "max_depth": 4,
+     "top_breadth": [
+      3,
+      12
+     ],
+     "split_over": 25,
+     "min_folder": 3
+    },
+    "existing": {
+     "mode": "extend",
+     "anchors": [
+      "Taxes",
+      "Medical"
+     ]
+    },
+    "units": {
+     "move_whole": "split"
+    },
+    "rename": {
+     "kinds": {}
+    }
+   },
+   "one of"
+  ]
+ ]
+}

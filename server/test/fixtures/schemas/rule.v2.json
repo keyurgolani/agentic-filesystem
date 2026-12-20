@@ -1,0 +1,466 @@
+{
+ "valid": [
+  {
+   "id": 7,
+   "kind": "filing",
+   "name": "Installers go to Software",
+   "organizer": "files",
+   "locations": [],
+   "targets": "files",
+   "filter_mode": "all",
+   "filters": [
+    {
+     "extension": [
+      "dmg",
+      "pkg"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "move": "Software/macOS"
+    }
+   ],
+   "provenance": {
+    "source": "answer",
+    "explicit": true,
+    "at": 1
+   },
+   "enabled": true
+  },
+  {
+   "id": "r-1",
+   "kind": "filing",
+   "name": "Installers go to Software",
+   "organizer": "files",
+   "locations": [],
+   "targets": "files",
+   "filter_mode": "all",
+   "filters": [
+    {
+     "extension": [
+      "dmg",
+      "pkg"
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "move": "Software/macOS"
+    }
+   ],
+   "provenance": {
+    "source": "answer",
+    "explicit": true,
+    "at": 1
+   },
+   "enabled": true,
+   "version": 2,
+   "scope": {
+    "kind": "organization",
+    "org": "o0123456789ab"
+   },
+   "matcher": {
+    "attrs": [
+     {
+      "key": "subject",
+      "op": "eq",
+      "value": "screen.photo"
+     }
+    ],
+    "prototype": {
+     "facet": "subject",
+     "value": "moment.people",
+     "min_cos": 0.8,
+     "n": 12
+    }
+   },
+   "sets": {
+    "subject": "moment.people"
+   },
+   "measured": {
+    "precision": 0.97,
+    "coverage": 0.4,
+    "n": 120,
+    "at": 2
+   },
+   "state": "proposed"
+  },
+  {
+   "id": "dismiss:abc",
+   "kind": "dismiss",
+   "name": "Not duplicates",
+   "locations": [
+    "/srv/media/x"
+   ],
+   "provenance": {
+    "source": "dismiss",
+    "explicit": true
+   },
+   "enabled": false
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "id": "r-1",
+    "kind": "filing",
+    "name": "Installers go to Software",
+    "organizer": "files",
+    "locations": [],
+    "targets": "files",
+    "filter_mode": "all",
+    "filters": [
+     {
+      "extension": [
+       "dmg",
+       "pkg"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "move": "Software/macOS"
+     }
+    ],
+    "provenance": {
+     "source": "answer",
+     "explicit": true,
+     "at": 1
+    },
+    "enabled": true,
+    "version": 2,
+    "scope": {
+     "kind": "organization",
+     "org": "o0123456789ab"
+    },
+    "matcher": {
+     "attrs": [
+      {
+       "key": "subject",
+       "op": "eq",
+       "value": "screen.photo"
+      }
+     ],
+     "prototype": {
+      "facet": "subject",
+      "value": "moment.people",
+      "min_cos": 0.8,
+      "n": 12
+     }
+    },
+    "sets": {
+     "subject": "moment.people"
+    },
+    "measured": {
+     "precision": 0.97,
+     "coverage": 0.4,
+     "n": 120,
+     "at": 2
+    },
+    "state": "applied"
+   },
+   "one of"
+  ],
+  [
+   {
+    "id": "r-1",
+    "kind": "filing",
+    "name": "Installers go to Software",
+    "organizer": "files",
+    "locations": [],
+    "targets": "files",
+    "filter_mode": "all",
+    "filters": [
+     {
+      "extension": [
+       "dmg",
+       "pkg"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "move": "Software/macOS"
+     }
+    ],
+    "provenance": {
+     "source": "answer",
+     "explicit": true,
+     "at": 1
+    },
+    "enabled": true,
+    "version": 2,
+    "scope": {
+     "kind": "organization",
+     "org": "o0123456789ab"
+    },
+    "matcher": {
+     "attrs": [
+      {
+       "key": "subject",
+       "op": "like",
+       "value": "screen.photo"
+      }
+     ],
+     "prototype": {
+      "facet": "subject",
+      "value": "moment.people",
+      "min_cos": 0.8,
+      "n": 12
+     }
+    },
+    "sets": {
+     "subject": "moment.people"
+    },
+    "measured": {
+     "precision": 0.97,
+     "coverage": 0.4,
+     "n": 120,
+     "at": 2
+    },
+    "state": "proposed"
+   },
+   "one of"
+  ],
+  [
+   {
+    "id": "r-1",
+    "kind": "filing",
+    "name": "Installers go to Software",
+    "organizer": "files",
+    "locations": [],
+    "targets": "files",
+    "filter_mode": "all",
+    "filters": [
+     {
+      "extension": [
+       "dmg",
+       "pkg"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "move": "Software/macOS"
+     }
+    ],
+    "provenance": {
+     "source": "answer",
+     "explicit": true,
+     "at": 1
+    },
+    "enabled": true,
+    "version": 2,
+    "scope": {
+     "kind": "disk",
+     "org": "o0123456789ab"
+    },
+    "matcher": {
+     "attrs": [
+      {
+       "key": "subject",
+       "op": "eq",
+       "value": "screen.photo"
+      }
+     ],
+     "prototype": {
+      "facet": "subject",
+      "value": "moment.people",
+      "min_cos": 0.8,
+      "n": 12
+     }
+    },
+    "sets": {
+     "subject": "moment.people"
+    },
+    "measured": {
+     "precision": 0.97,
+     "coverage": 0.4,
+     "n": 120,
+     "at": 2
+    },
+    "state": "proposed"
+   },
+   "one of"
+  ],
+  [
+   {
+    "id": "r-1",
+    "kind": "filing",
+    "name": "Installers go to Software",
+    "organizer": "files",
+    "locations": [],
+    "targets": "files",
+    "filter_mode": "all",
+    "filters": [
+     {
+      "extension": [
+       "dmg",
+       "pkg"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "move": "Software/macOS"
+     }
+    ],
+    "provenance": {
+     "source": "answer",
+     "explicit": true,
+     "at": 1
+    },
+    "enabled": true,
+    "version": 2,
+    "scope": {
+     "kind": "organization",
+     "org": "o0123456789ab"
+    },
+    "matcher": {
+     "attrs": [
+      {
+       "key": "subject",
+       "op": "eq",
+       "value": "screen.photo"
+      }
+     ],
+     "prototype": {
+      "facet": "subject",
+      "value": "moment.people",
+      "min_cos": 0.8,
+      "n": 12
+     }
+    },
+    "sets": {
+     "subject": "moment.people"
+    },
+    "measured": {
+     "precision": 1.5,
+     "coverage": 0.4,
+     "n": 120,
+     "at": 2
+    },
+    "state": "proposed"
+   },
+   "above"
+  ],
+  [
+   {
+    "id": "r-1",
+    "kind": "filing",
+    "name": "Installers go to Software",
+    "organizer": "files",
+    "locations": [],
+    "targets": "files",
+    "filter_mode": "all",
+    "filters": [
+     {
+      "extension": [
+       "dmg",
+       "pkg"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "move": "Software/macOS"
+     }
+    ],
+    "enabled": true,
+    "version": 2,
+    "scope": {
+     "kind": "organization",
+     "org": "o0123456789ab"
+    },
+    "matcher": {
+     "attrs": [
+      {
+       "key": "subject",
+       "op": "eq",
+       "value": "screen.photo"
+      }
+     ],
+     "prototype": {
+      "facet": "subject",
+      "value": "moment.people",
+      "min_cos": 0.8,
+      "n": 12
+     }
+    },
+    "sets": {
+     "subject": "moment.people"
+    },
+    "measured": {
+     "precision": 0.97,
+     "coverage": 0.4,
+     "n": 120,
+     "at": 2
+    },
+    "state": "proposed"
+   },
+   "required"
+  ],
+  [
+   {
+    "id": "r-1",
+    "kind": "filing",
+    "name": "Installers go to Software",
+    "organizer": "files",
+    "locations": [],
+    "targets": "files",
+    "filter_mode": "all",
+    "filters": [
+     {
+      "extension": [
+       "dmg",
+       "pkg"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "move": "Software/macOS"
+     }
+    ],
+    "provenance": {
+     "source": "answer",
+     "explicit": true,
+     "at": 1
+    },
+    "enabled": true,
+    "version": 3,
+    "scope": {
+     "kind": "organization",
+     "org": "o0123456789ab"
+    },
+    "matcher": {
+     "attrs": [
+      {
+       "key": "subject",
+       "op": "eq",
+       "value": "screen.photo"
+      }
+     ],
+     "prototype": {
+      "facet": "subject",
+      "value": "moment.people",
+      "min_cos": 0.8,
+      "n": 12
+     }
+    },
+    "sets": {
+     "subject": "moment.people"
+    },
+    "measured": {
+     "precision": 0.97,
+     "coverage": 0.4,
+     "n": 120,
+     "at": 2
+    },
+    "state": "proposed"
+   },
+   "must be 2"
+  ]
+ ]
+}

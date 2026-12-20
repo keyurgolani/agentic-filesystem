@@ -1,0 +1,220 @@
+{
+ "valid": [
+  {
+   "id": "claude-code",
+   "title": "Claude Code",
+   "default": true,
+   "capabilities": {
+    "vision": true,
+    "structured_output": true,
+    "tools": [
+     "bash_afs",
+     "read",
+     "grep",
+     "glob",
+     "skill"
+    ],
+    "prompt_cache": true
+   },
+   "tiers": {
+    "easy": {
+     "model": "haiku",
+     "usd_in_per_mtok": 0.1,
+     "usd_out_per_mtok": 0.5,
+     "gate": {
+      "name": "labelled-screenshots",
+      "passed": null,
+      "at": null,
+      "report": null
+     }
+    },
+    "normal": {
+     "model": "sonnet",
+     "usd_in_per_mtok": 2,
+     "usd_out_per_mtok": 10,
+     "usd_cache_read_per_mtok": 0.1
+    },
+    "hard": {
+     "model": "opus",
+     "usd_in_per_mtok": 4,
+     "usd_out_per_mtok": 20
+    }
+   },
+   "terms": "Check that model training is off on the account the background agent uses, or use an API key."
+  },
+  {
+   "id": "gemini-cli",
+   "title": "Gemini CLI",
+   "capabilities": {
+    "vision": true,
+    "structured_output": false
+   },
+   "tiers": {
+    "normal": {
+     "model": "gemini-pro"
+    }
+   }
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "id": "claude-code",
+    "title": "Claude Code",
+    "default": true,
+    "capabilities": {
+     "structured_output": true,
+     "tools": [
+      "bash_afs",
+      "read",
+      "grep",
+      "glob",
+      "skill"
+     ],
+     "prompt_cache": true
+    },
+    "tiers": {
+     "easy": {
+      "model": "haiku",
+      "usd_in_per_mtok": 0.1,
+      "usd_out_per_mtok": 0.5,
+      "gate": {
+       "name": "labelled-screenshots",
+       "passed": null,
+       "at": null,
+       "report": null
+      }
+     },
+     "normal": {
+      "model": "sonnet",
+      "usd_in_per_mtok": 2,
+      "usd_out_per_mtok": 10,
+      "usd_cache_read_per_mtok": 0.1
+     },
+     "hard": {
+      "model": "opus",
+      "usd_in_per_mtok": 4,
+      "usd_out_per_mtok": 20
+     }
+    },
+    "terms": "Check that model training is off on the account the background agent uses, or use an API key."
+   },
+   "required"
+  ],
+  [
+   {
+    "id": "claude-code",
+    "title": "Claude Code",
+    "default": true,
+    "capabilities": {
+     "vision": true,
+     "structured_output": true,
+     "tools": [
+      "bash_afs",
+      "read",
+      "grep",
+      "glob",
+      "skill"
+     ],
+     "prompt_cache": true
+    },
+    "tiers": {},
+    "terms": "Check that model training is off on the account the background agent uses, or use an API key."
+   },
+   "at least 1"
+  ],
+  [
+   {
+    "id": "claude-code",
+    "title": "Claude Code",
+    "default": true,
+    "capabilities": {
+     "vision": true,
+     "structured_output": true,
+     "tools": [
+      "bash_afs",
+      "read",
+      "grep",
+      "glob",
+      "skill"
+     ],
+     "prompt_cache": true
+    },
+    "tiers": {
+     "easy": {
+      "model": "haiku",
+      "usd_in_per_mtok": 0.1,
+      "usd_out_per_mtok": 0.5,
+      "gate": {
+       "name": "labelled-screenshots",
+       "passed": null,
+       "at": null,
+       "report": null
+      }
+     },
+     "normal": {
+      "model": "sonnet",
+      "usd_in_per_mtok": 2,
+      "usd_out_per_mtok": 10,
+      "usd_cache_read_per_mtok": 0.1
+     },
+     "hard": {
+      "model": "opus",
+      "usd_in_per_mtok": 4,
+      "usd_out_per_mtok": 20
+     },
+     "cheapest": {
+      "model": "x"
+     }
+    },
+    "terms": "Check that model training is off on the account the background agent uses, or use an API key."
+   },
+   "unknown field"
+  ],
+  [
+   {
+    "id": "Claude Code",
+    "title": "Claude Code",
+    "default": true,
+    "capabilities": {
+     "vision": true,
+     "structured_output": true,
+     "tools": [
+      "bash_afs",
+      "read",
+      "grep",
+      "glob",
+      "skill"
+     ],
+     "prompt_cache": true
+    },
+    "tiers": {
+     "easy": {
+      "model": "haiku",
+      "usd_in_per_mtok": 0.1,
+      "usd_out_per_mtok": 0.5,
+      "gate": {
+       "name": "labelled-screenshots",
+       "passed": null,
+       "at": null,
+       "report": null
+      }
+     },
+     "normal": {
+      "model": "sonnet",
+      "usd_in_per_mtok": 2,
+      "usd_out_per_mtok": 10,
+      "usd_cache_read_per_mtok": 0.1
+     },
+     "hard": {
+      "model": "opus",
+      "usd_in_per_mtok": 4,
+      "usd_out_per_mtok": 20
+     }
+    },
+    "terms": "Check that model training is off on the account the background agent uses, or use an API key."
+   },
+   "does not match"
+  ]
+ ]
+}

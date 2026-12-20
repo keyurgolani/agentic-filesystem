@@ -1,0 +1,159 @@
+{
+ "valid": [
+  {
+   "sha1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "key": "capture_form",
+   "value": "screenshot",
+   "conf": 0.8,
+   "source": "heuristic",
+   "extractor": "capture_form@1",
+   "privacy": 0,
+   "role": "hint",
+   "evidence": {
+    "signals": [
+     "uc:screenshot"
+    ]
+   },
+   "created_at": 1
+  },
+  {
+   "sha1": "0123456789abcdef0123456789abcdef01234567",
+   "key": "subject",
+   "value": "moment.people",
+   "source": "zero_shot",
+   "extractor": "subject@1",
+   "privacy": 1,
+   "role": "meaning"
+  },
+  {
+   "sha1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "key": "screen_shows",
+   "value": "photo",
+   "conf": null,
+   "source": "agent_review",
+   "extractor": "review@1",
+   "privacy": 2,
+   "model": {
+    "provider": "claude-code",
+    "model": "sonnet",
+    "tier": "normal"
+   }
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "sha1": "xyz",
+    "key": "capture_form",
+    "value": "screenshot",
+    "conf": 0.8,
+    "source": "heuristic",
+    "extractor": "capture_form@1",
+    "privacy": 0,
+    "role": "hint",
+    "evidence": {
+     "signals": [
+      "uc:screenshot"
+     ]
+    },
+    "created_at": 1
+   },
+   "does not match"
+  ],
+  [
+   {
+    "sha1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "key": "capture_form",
+    "value": "screenshot",
+    "conf": 0.8,
+    "source": "guess",
+    "extractor": "capture_form@1",
+    "privacy": 0,
+    "role": "hint",
+    "evidence": {
+     "signals": [
+      "uc:screenshot"
+     ]
+    },
+    "created_at": 1
+   },
+   "one of"
+  ],
+  [
+   {
+    "sha1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "key": "capture_form",
+    "value": "screenshot",
+    "conf": 0.8,
+    "source": "heuristic",
+    "extractor": "capture_form@1",
+    "privacy": 4,
+    "role": "hint",
+    "evidence": {
+     "signals": [
+      "uc:screenshot"
+     ]
+    },
+    "created_at": 1
+   },
+   "above"
+  ],
+  [
+   {
+    "sha1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "key": "capture_form",
+    "value": "screenshot",
+    "conf": 0.8,
+    "source": "heuristic",
+    "extractor": "capture_form",
+    "privacy": 0,
+    "role": "hint",
+    "evidence": {
+     "signals": [
+      "uc:screenshot"
+     ]
+    },
+    "created_at": 1
+   },
+   "does not match"
+  ],
+  [
+   {
+    "sha1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "value": "screenshot",
+    "conf": 0.8,
+    "source": "heuristic",
+    "extractor": "capture_form@1",
+    "privacy": 0,
+    "role": "hint",
+    "evidence": {
+     "signals": [
+      "uc:screenshot"
+     ]
+    },
+    "created_at": 1
+   },
+   "required"
+  ],
+  [
+   {
+    "sha1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "key": "capture_form",
+    "value": "screenshot",
+    "conf": 0.8,
+    "source": "heuristic",
+    "extractor": "capture_form@1",
+    "privacy": 0,
+    "role": "hint",
+    "evidence": {
+     "signals": [
+      "uc:screenshot"
+     ]
+    },
+    "created_at": 1,
+    "path": "/srv/x"
+   },
+   "unknown field"
+  ]
+ ]
+}

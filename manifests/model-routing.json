@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "description": "How the agent's work is routed by difficulty (DECISIONS 5; schemas/model-routing.v1.json is the shape of `routing`). Each task kind starts at a tier; measured difficulty (agreement between sources, the classifier's confidence margin, impact, sensitive borderline cases, the size of the library for the final structure) moves it up. A tier is a model of the chosen agent tool (manifests/agents.json tiers: Claude Code haiku / sonnet / opus; the other tools map to theirs). The easy tier is used only once it has passed the owner's labelled-image test as well as the normal tier does; until then it falls back to normal. Every contribution records the provider, model and tier that made it.",
+  "routing": {
+    "kinds": { "profile": "normal", "structure": "normal", "label": "easy", "review": "easy", "audit": "easy", "narrative": "normal", "revise": "normal" },
+    "escalate": { "agreement_below": 0.6, "margin_below": 0.05, "impact_over": 20, "sensitive_borderline": "hard", "structure_items_over": 20000, "disagreement": "hard" },
+    "easy_gate": { "set": "owner-labelled-476", "max_drop": 0.02, "passed": null, "fallback": "normal" }
+  }
+}

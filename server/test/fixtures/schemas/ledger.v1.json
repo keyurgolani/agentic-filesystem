@@ -1,0 +1,85 @@
+{
+ "valid": [
+  {
+   "id": 1,
+   "org": "o0123456789ab",
+   "task": null,
+   "run": null,
+   "agent": "interactive",
+   "sha1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "item": "#12",
+   "derivative": "sheet_tile",
+   "file": "sheet-01.jpg",
+   "bytes": 4100,
+   "tokens": 42,
+   "consent_level": "samples",
+   "consent_rev": 2,
+   "at": 1
+  },
+  {
+   "org": "o0123456789ab",
+   "derivative": "folder_map",
+   "consent_level": "names",
+   "consent_rev": 0,
+   "at": 5
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "id": 1,
+    "org": "o0123456789ab",
+    "task": null,
+    "run": null,
+    "agent": "interactive",
+    "sha1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item": "#12",
+    "derivative": "original",
+    "file": "sheet-01.jpg",
+    "bytes": 4100,
+    "tokens": 42,
+    "consent_level": "samples",
+    "consent_rev": 2,
+    "at": 1
+   },
+   "one of"
+  ],
+  [
+   {
+    "id": 1,
+    "org": "org-1",
+    "task": null,
+    "run": null,
+    "agent": "interactive",
+    "sha1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item": "#12",
+    "derivative": "sheet_tile",
+    "file": "sheet-01.jpg",
+    "bytes": 4100,
+    "tokens": 42,
+    "consent_level": "samples",
+    "consent_rev": 2,
+    "at": 1
+   },
+   "does not match"
+  ],
+  [
+   {
+    "id": 1,
+    "org": "o0123456789ab",
+    "task": null,
+    "run": null,
+    "agent": "interactive",
+    "sha1": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "item": "#12",
+    "derivative": "sheet_tile",
+    "file": "sheet-01.jpg",
+    "bytes": 4100,
+    "tokens": 42,
+    "consent_level": "samples",
+    "at": 1
+   },
+   "required"
+  ]
+ ]
+}

@@ -1,0 +1,18 @@
+{
+  "env": { "AFS_CLAUDE_ROLE": "runner", "DISABLE_UPDATES": "1", "DISABLE_AUTOUPDATER": "1", "DISABLE_TELEMETRY": "1", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1" },
+  "permissions": {
+    "denyInsteadOfPrompting": true,
+    "deny": [
+      "Read(**/.env)", "Read(**/.env.local)", "Read(**/data/server/secrets/**)", "Read(**/*.token)", "Read(/data/runner/**)",
+      "Bash(printenv*)", "Bash(env)", "Bash(rm *)", "Bash(curl *)", "Bash(wget *)", "Bash(afs-apply undo *)",
+      "Bash(afs integrations import-key*)", "Bash(afs set-password*)", "Bash(afs tools install *)", "Bash(afs lease takeover *)",
+      "Edit", "Write", "MultiEdit", "NotebookEdit", "WebFetch", "WebSearch"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob",
+        "hooks": [{ "type": "command", "command": "python3 /app/.claude/hooks/afs-guard.py" }] }
+    ]
+  }
+}

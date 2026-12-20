@@ -1,0 +1,427 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/profile.v1.json",
+ "title": "The library profile an agent writes after looking at samples (CLAUDE-ENGINE.md §2b).",
+ "description": "Every person, entity, project, event name and observation cites the evidence it was seen in; the server refuses uncited claims. Names an agent proposes stay confirm: true until the owner agrees.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "summary"
+ ],
+ "properties": {
+  "summary": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 600
+  },
+  "people": {
+   "type": "array",
+   "maxItems": 200,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "label",
+     "evidence"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^p[0-9]{1,4}$"
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "role": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z_]+:[^\\s]{1,160}$",
+       "maxLength": 170
+      }
+     },
+     "source": {
+      "enum": [
+       "owner",
+       "agent"
+      ]
+     },
+     "confirm": {
+      "type": "boolean",
+      "description": "true until the owner agrees; never names a folder before then"
+     }
+    }
+   }
+  },
+  "entities": {
+   "type": "array",
+   "maxItems": 2000,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "type",
+     "name",
+     "evidence"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^e:[a-z0-9_-]{1,60}$"
+     },
+     "type": {
+      "enum": [
+       "bank",
+       "card",
+       "brokerage",
+       "insurer",
+       "employer",
+       "client",
+       "school",
+       "hospital",
+       "doctor",
+       "landlord",
+       "utility",
+       "government",
+       "shop",
+       "contractor",
+       "vehicle",
+       "property",
+       "service",
+       "other"
+      ]
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "aliases": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+       "type": "string",
+       "maxLength": 160
+      }
+     },
+     "domain": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "period": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "items": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z_]+:[^\\s]{1,160}$",
+       "maxLength": 170
+      }
+     },
+     "confirm": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "domains": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 1
+   }
+  },
+  "projects": {
+   "type": "array",
+   "maxItems": 200,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "name",
+     "evidence"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^pr[0-9]{1,4}$"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "window": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "string",
+       "pattern": "^[0-9]{4}(-[0-9]{2})?$"
+      }
+     },
+     "keywords": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+       "type": "string",
+       "maxLength": 40
+      }
+     },
+     "entities": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+       "type": "string",
+       "pattern": "^e:[a-z0-9_-]{1,60}$"
+      }
+     },
+     "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z_]+:[^\\s]{1,160}$",
+       "maxLength": 170
+      }
+     }
+    }
+   }
+  },
+  "events_named": {
+   "type": "array",
+   "maxItems": 2000,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "event",
+     "name",
+     "evidence"
+    ],
+    "properties": {
+     "event": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+     },
+     "why": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z_]+:[^\\s]{1,160}$",
+       "maxLength": 170
+      }
+     }
+    }
+   }
+  },
+  "conventions": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "date": {
+     "type": "string",
+     "maxLength": 20
+    },
+    "case": {
+     "enum": [
+      "Title",
+      "Sentence",
+      "lower",
+      "UPPER",
+      "mixed"
+     ]
+    },
+    "separator": {
+     "type": "string",
+     "maxLength": 3
+    },
+    "existing_top": {
+     "type": "array",
+     "maxItems": 60,
+     "items": {
+      "type": "string",
+      "maxLength": 120
+     }
+    },
+    "jd": {
+     "type": "boolean"
+    },
+    "para": {
+     "type": "boolean"
+    },
+    "language": {
+     "type": "string",
+     "maxLength": 20
+    }
+   }
+  },
+  "patterns": {
+   "type": "array",
+   "maxItems": 15,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "family",
+     "fit",
+     "why"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^P([1-9]|1[0-5])$"
+     },
+     "family": {
+      "type": "string",
+      "maxLength": 20
+     },
+     "fit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "why": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z_]+:[^\\s]{1,160}$",
+       "maxLength": 170
+      }
+     }
+    }
+   }
+  },
+  "sensitive_zones": {
+   "type": "array",
+   "maxItems": 200,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "node",
+     "why"
+    ],
+    "properties": {
+     "node": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "a folder id from the folder map, not a typed path"
+     },
+     "why": {
+      "type": "string",
+      "maxLength": 200
+     },
+     "count": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   }
+  },
+  "observations": {
+   "type": "array",
+   "maxItems": 40,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "text",
+     "evidence"
+    ],
+    "properties": {
+     "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z_]+:[^\\s]{1,160}$",
+       "maxLength": 170
+      }
+     }
+    }
+   }
+  },
+  "open_questions": {
+   "type": "array",
+   "maxItems": 20,
+   "items": {
+    "type": "string",
+    "pattern": "^q:[a-z0-9_-]{1,60}$"
+   }
+  },
+  "model": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "provider",
+    "model"
+   ],
+   "description": "Which agent provider and model made a contribution (every verdict records it).",
+   "properties": {
+    "provider": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,40}$"
+    },
+    "model": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "tier": {
+     "enum": [
+      "easy",
+      "normal",
+      "hard"
+     ],
+     "description": "Difficulty tier (model-routing.v1): easy = bulk checks (Haiku-class), normal = judgment (Sonnet-class), hard = the hardest calls (Opus-class)."
+    }
+   }
+  }
+ }
+}

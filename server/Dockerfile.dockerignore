@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/__pycache__
+.git
+data
+state
+.env
+.env.*
+*.md
+applier
+worker
+scripts
+docs

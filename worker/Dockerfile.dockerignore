@@ -1,0 +1,9 @@
+**
+!worker/requirements/*.txt
+!worker/afs_worker/**
+!worker/tests/**
+!applier/afs_apply/**
+!schemas/**
+!manifests/**
+**/__pycache__
+**/*.pyc

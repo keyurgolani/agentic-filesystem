@@ -1,0 +1,828 @@
+{
+ "description": "Recorded local readings of the image items (what the screen check and zero-shot would say), by bench id (with its path, checked): some clear, some ambiguous (the review band), some wrong.",
+ "readings": {
+  "36": {
+   "rel": "Phone/IMG_1001.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "37": {
+   "rel": "Phone/IMG_1002.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "38": {
+   "rel": "Phone/IMG_1003.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "39": {
+   "rel": "Phone/IMG_1004.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "40": {
+   "rel": "Phone/IMG_1005.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "41": {
+   "rel": "Phone/IMG_1006.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "42": {
+   "rel": "Phone/IMG_1007.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "43": {
+   "rel": "Phone/IMG_1008.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "44": {
+   "rel": "Phone/IMG_1009.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "45": {
+   "rel": "Phone/IMG_1010.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "46": {
+   "rel": "Phone/IMG_1011.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "47": {
+   "rel": "Phone/IMG_1012.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "48": {
+   "rel": "Phone/IMG_1013.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "49": {
+   "rel": "Phone/IMG_1014.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "50": {
+   "rel": "Phone/IMG_1015.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "51": {
+   "rel": "Phone/IMG_1016.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "52": {
+   "rel": "Phone/IMG_1017.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "53": {
+   "rel": "Phone/IMG_1018.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "54": {
+   "rel": "Phone/IMG_1019.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "55": {
+   "rel": "Phone/IMG_1020.PNG",
+   "category": "screenshots",
+   "confidence": 0.97,
+   "margin": 0.96,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.97,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "56": {
+   "rel": "Phone/IMG_1021.PNG",
+   "category": "screenshots",
+   "confidence": 0.6,
+   "margin": 0.3,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.6,
+    "family": 0.3,
+    "memes": 0.05,
+    "docs": 0.05
+   }
+  },
+  "57": {
+   "rel": "Phone/IMG_1022.PNG",
+   "category": "screenshots",
+   "confidence": 0.6,
+   "margin": 0.3,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.6,
+    "family": 0.3,
+    "memes": 0.05,
+    "docs": 0.05
+   }
+  },
+  "58": {
+   "rel": "Phone/IMG_1023.PNG",
+   "category": "memes",
+   "confidence": 0.55,
+   "margin": 0.2,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.35,
+    "family": 0.02,
+    "memes": 0.55,
+    "docs": 0.08
+   }
+  },
+  "59": {
+   "rel": "Phone/IMG_1024.PNG",
+   "category": "memes",
+   "confidence": 0.55,
+   "margin": 0.2,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.35,
+    "family": 0.02,
+    "memes": 0.55,
+    "docs": 0.08
+   }
+  },
+  "60": {
+   "rel": "Phone/IMG_1025.PNG",
+   "category": "family",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.96,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "61": {
+   "rel": "Phone/IMG_1026.PNG",
+   "category": "family",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.96,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "62": {
+   "rel": "Phone/IMG_1027.PNG",
+   "category": "family",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.96,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "63": {
+   "rel": "Phone/IMG_1028.PNG",
+   "category": "family",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.96,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "64": {
+   "rel": "Phone/IMG_1029.PNG",
+   "category": "family",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.96,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "65": {
+   "rel": "Phone/IMG_1030.PNG",
+   "category": "family",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.96,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "66": {
+   "rel": "Phone/IMG_1031.PNG",
+   "category": "family",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.96,
+    "memes": 0.01,
+    "docs": 0.01
+   }
+  },
+  "67": {
+   "rel": "Phone/IMG_1032.PNG",
+   "category": "screenshots",
+   "confidence": 0.55,
+   "margin": 0.15,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.55,
+    "family": 0.4,
+    "memes": 0.03,
+    "docs": 0.02
+   }
+  },
+  "68": {
+   "rel": "Phone/IMG_1033.PNG",
+   "category": "screenshots",
+   "confidence": 0.55,
+   "margin": 0.15,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.55,
+    "family": 0.4,
+    "memes": 0.03,
+    "docs": 0.02
+   }
+  },
+  "69": {
+   "rel": "Phone/IMG_1034.PNG",
+   "category": "screenshots",
+   "confidence": 0.55,
+   "margin": 0.15,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.55,
+    "family": 0.4,
+    "memes": 0.03,
+    "docs": 0.02
+   }
+  },
+  "70": {
+   "rel": "Phone/IMG-20240101-WA0000.jpg",
+   "category": "memes",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.01,
+    "memes": 0.96,
+    "docs": 0.01
+   }
+  },
+  "71": {
+   "rel": "Phone/IMG-20240102-WA0001.jpg",
+   "category": "memes",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.01,
+    "memes": 0.96,
+    "docs": 0.01
+   }
+  },
+  "72": {
+   "rel": "Phone/IMG-20240103-WA0002.jpg",
+   "category": "memes",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.01,
+    "memes": 0.96,
+    "docs": 0.01
+   }
+  },
+  "73": {
+   "rel": "Phone/IMG-20240104-WA0003.jpg",
+   "category": "memes",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.01,
+    "memes": 0.96,
+    "docs": 0.01
+   }
+  },
+  "74": {
+   "rel": "Phone/IMG-20240105-WA0004.jpg",
+   "category": "memes",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.01,
+    "memes": 0.96,
+    "docs": 0.01
+   }
+  },
+  "75": {
+   "rel": "Phone/IMG-20240106-WA0005.jpg",
+   "category": "memes",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.01,
+    "memes": 0.96,
+    "docs": 0.01
+   }
+  },
+  "76": {
+   "rel": "Phone/IMG-20240107-WA0006.jpg",
+   "category": "memes",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.01,
+    "memes": 0.96,
+    "docs": 0.01
+   }
+  },
+  "77": {
+   "rel": "Phone/IMG-20240108-WA0007.jpg",
+   "category": "memes",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.01,
+    "memes": 0.96,
+    "docs": 0.01
+   }
+  },
+  "78": {
+   "rel": "Phone/IMG-20240109-WA0008.jpg",
+   "category": "memes",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.01,
+    "memes": 0.96,
+    "docs": 0.01
+   }
+  },
+  "79": {
+   "rel": "Phone/IMG-20240110-WA0009.jpg",
+   "category": "screenshots",
+   "confidence": 0.58,
+   "margin": 0.23,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.58,
+    "family": 0.02,
+    "memes": 0.35,
+    "docs": 0.05
+   }
+  },
+  "80": {
+   "rel": "Phone/IMG-20240111-WA0010.jpg",
+   "category": "screenshots",
+   "confidence": 0.58,
+   "margin": 0.23,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.58,
+    "family": 0.02,
+    "memes": 0.35,
+    "docs": 0.05
+   }
+  },
+  "81": {
+   "rel": "Phone/IMG-20240112-WA0011.jpg",
+   "category": "screenshots",
+   "confidence": 0.58,
+   "margin": 0.23,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.58,
+    "family": 0.02,
+    "memes": 0.35,
+    "docs": 0.05
+   }
+  },
+  "82": {
+   "rel": "Phone/IMG_2000.JPG",
+   "category": "docs",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.96
+   }
+  },
+  "83": {
+   "rel": "Phone/IMG_2001.JPG",
+   "category": "docs",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.96
+   }
+  },
+  "84": {
+   "rel": "Phone/IMG_2002.JPG",
+   "category": "docs",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.96
+   }
+  },
+  "85": {
+   "rel": "Phone/IMG_2003.JPG",
+   "category": "docs",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.96
+   }
+  },
+  "86": {
+   "rel": "Phone/IMG_2004.JPG",
+   "category": "docs",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.96
+   }
+  },
+  "87": {
+   "rel": "Phone/IMG_2005.JPG",
+   "category": "docs",
+   "confidence": 0.96,
+   "margin": 0.94,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.02,
+    "family": 0.01,
+    "memes": 0.01,
+    "docs": 0.96
+   }
+  },
+  "88": {
+   "rel": "Phone/IMG_2006.JPG",
+   "category": "screenshots",
+   "confidence": 0.7,
+   "margin": 0.5,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.7,
+    "family": 0.05,
+    "memes": 0.05,
+    "docs": 0.2
+   }
+  },
+  "89": {
+   "rel": "Phone/IMG_2007.JPG",
+   "category": "screenshots",
+   "confidence": 0.7,
+   "margin": 0.5,
+   "source": "screen",
+   "probs": {
+    "screenshots": 0.7,
+    "family": 0.05,
+    "memes": 0.05,
+    "docs": 0.2
+   }
+  },
+  "90": {
+   "rel": "Phone/IMG_3000.JPG",
+   "category": "nature",
+   "confidence": 0.95,
+   "margin": 0.9,
+   "source": "zero-shot",
+   "probs": {
+    "nature": 0.95,
+    "places": 0.05
+   }
+  },
+  "91": {
+   "rel": "Phone/IMG_3001.JPG",
+   "category": "nature",
+   "confidence": 0.95,
+   "margin": 0.9,
+   "source": "zero-shot",
+   "probs": {
+    "nature": 0.95,
+    "places": 0.05
+   }
+  },
+  "92": {
+   "rel": "Phone/IMG_3002.JPG",
+   "category": "nature",
+   "confidence": 0.95,
+   "margin": 0.9,
+   "source": "zero-shot",
+   "probs": {
+    "nature": 0.95,
+    "places": 0.05
+   }
+  },
+  "93": {
+   "rel": "Phone/IMG_3003.JPG",
+   "category": "nature",
+   "confidence": 0.95,
+   "margin": 0.9,
+   "source": "zero-shot",
+   "probs": {
+    "nature": 0.95,
+    "places": 0.05
+   }
+  },
+  "94": {
+   "rel": "Phone/IMG_3004.JPG",
+   "category": "nature",
+   "confidence": 0.95,
+   "margin": 0.9,
+   "source": "zero-shot",
+   "probs": {
+    "nature": 0.95,
+    "places": 0.05
+   }
+  },
+  "95": {
+   "rel": "Phone/IMG_3005.JPG",
+   "category": "nature",
+   "confidence": 0.95,
+   "margin": 0.9,
+   "source": "zero-shot",
+   "probs": {
+    "nature": 0.95,
+    "places": 0.05
+   }
+  },
+  "96": {
+   "rel": "Phone/IMG_3006.JPG",
+   "category": "nature",
+   "confidence": 0.95,
+   "margin": 0.9,
+   "source": "zero-shot",
+   "probs": {
+    "nature": 0.95,
+    "places": 0.05
+   }
+  },
+  "97": {
+   "rel": "Phone/IMG_3007.JPG",
+   "category": "nature",
+   "confidence": 0.95,
+   "margin": 0.9,
+   "source": "zero-shot",
+   "probs": {
+    "nature": 0.95,
+    "places": 0.05
+   }
+  },
+  "98": {
+   "rel": "Phone/IMG_3008.JPG",
+   "category": "nature",
+   "confidence": 0.95,
+   "margin": 0.9,
+   "source": "zero-shot",
+   "probs": {
+    "nature": 0.95,
+    "places": 0.05
+   }
+  },
+  "99": {
+   "rel": "Phone/IMG_3009.JPG",
+   "category": "nature",
+   "confidence": 0.95,
+   "margin": 0.9,
+   "source": "zero-shot",
+   "probs": {
+    "nature": 0.95,
+    "places": 0.05
+   }
+  },
+  "100": {
+   "rel": "Phone/adult/IMG_4000.JPG",
+   "category": "family",
+   "confidence": 0.9,
+   "margin": 0.8,
+   "source": "zero-shot",
+   "probs": {
+    "family": 0.9,
+    "selfies": 0.1
+   }
+  }
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "valid": [
+  {
+   "task": "t0123456789ab",
+   "org": "o0123456789ab",
+   "thread": 42,
+   "n": 3,
+   "kind": "look",
+   "title": "Looking at sheet 3 of 8 (48 photos)",
+   "tool": "org sheet",
+   "derivatives": 48,
+   "spent": {
+    "usd": 0.01,
+    "tokens_in": 2100
+   },
+   "model": {
+    "provider": "claude-code",
+    "model": "sonnet",
+    "tier": "normal"
+   },
+   "at": 1
+  },
+  {
+   "task": "t0123456789ab",
+   "n": 1,
+   "kind": "done",
+   "title": "Finished the review",
+   "at": 2
+  },
+  {
+   "thread": 12,
+   "n": 1,
+   "kind": "tool",
+   "title": "Reading the request",
+   "tool": "afs show",
+   "model": {
+    "provider": "claude-code",
+    "model": "sonnet",
+    "tier": "normal"
+   },
+   "at": 2
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "task": "t0123456789ab",
+    "org": "o0123456789ab",
+    "thread": 42,
+    "n": 0,
+    "kind": "look",
+    "title": "Looking at sheet 3 of 8 (48 photos)",
+    "tool": "org sheet",
+    "derivatives": 48,
+    "spent": {
+     "usd": 0.01,
+     "tokens_in": 2100
+    },
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    },
+    "at": 1
+   },
+   "below"
+  ],
+  [
+   {
+    "task": "t0123456789ab",
+    "org": "o0123456789ab",
+    "thread": 42,
+    "n": 3,
+    "kind": "apply",
+    "title": "Looking at sheet 3 of 8 (48 photos)",
+    "tool": "org sheet",
+    "derivatives": 48,
+    "spent": {
+     "usd": 0.01,
+     "tokens_in": 2100
+    },
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    },
+    "at": 1
+   },
+   "one of"
+  ],
+  [
+   {
+    "task": "t0123456789ab",
+    "org": "o0123456789ab",
+    "thread": 42,
+    "n": 3,
+    "kind": "look",
+    "title": "",
+    "tool": "org sheet",
+    "derivatives": 48,
+    "spent": {
+     "usd": 0.01,
+     "tokens_in": 2100
+    },
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    },
+    "at": 1
+   },
+   "too short"
+  ],
+  [
+   {
+    "n": 1,
+    "kind": "tool",
+    "title": "Neither a task nor a thread",
+    "at": 3
+   },
+   "matches none"
+  ]
+ ]
+}

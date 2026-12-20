@@ -1,0 +1,18 @@
+# Agentic Filesystem applier as a systemd user service (installed by scripts/install-applier-service.sh).
+# It applies plans approved in the app; the only part of the app that changes files.
+[Unit]
+Description=Agentic Filesystem applier (afs-apply serve) for @HOME@
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=AFS_HOME=@HOME@
+ExecStart=@PYTHON@ @REPO@/applier/bin/afs-apply serve
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+# The applier reads the deployment's .env itself (only settings keys, never secrets).
+
+[Install]
+WantedBy=default.target

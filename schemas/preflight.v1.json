@@ -1,0 +1,53 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/preflight.v1.json",
+ "title": "The applier's pre-flight answer: sources that must not move right now",
+ "type": "object",
+ "required": [
+  "plan",
+  "blocked"
+ ],
+ "properties": {
+  "plan": {
+   "type": "string"
+  },
+  "checked_at": {
+   "type": "integer"
+  },
+  "overridden": {
+   "type": "integer"
+  },
+  "blocked": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "src",
+     "reason",
+     "kind"
+    ],
+    "properties": {
+     "src": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "integration": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "kind": {
+      "enum": [
+       "owned",
+       "in_use",
+       "unverified"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

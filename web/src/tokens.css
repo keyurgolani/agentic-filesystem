@@ -1,0 +1,603 @@
+/* Design tokens: "Hearth", warm and spatial. One source for colour, type, space, density, radius, elevation, materials
+   and motion, in light, dark and system. Warm linen and paper surfaces in light, warm charcoal in dark; the person's
+   colour is an espresso ink (solid actions) with honey for selection; Claude stays clay. Space is built from layers:
+   the canvas, the main surface lifted off it, and floating material (the tidy's bar and tray, menus, the palette) above
+   the work, each a step up in elevation.
+   - Colours are generated from three OKLCH inputs by scripts/palette.mjs (the block between the markers below);
+     scripts/contrast.mjs and `palette.mjs --check` keep every required pair at WCAG 2.2 AA in both themes.
+   - Radix step numbers: 1-2 tinted backgrounds, 3 selected or soft fill, 6 borders on tinted fills, 9 solid fill,
+     10 solid hover, 11 text on light or tinted fills. Ink and honey (accent) are you and your files; clay (claude) is
+     Claude, never urgency.
+   - The names of the first Lagoon (and v1's) stay one release as aliases at the end of the first block, so nothing
+     breaks while screens move to the new names. */
+
+:root {
+  color-scheme: light;
+  --font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* type ramp (size / line / weight); tracking per role in --tr-* . No sizes outside the ramp (scripts/ui/lint-css.mjs). */
+  --fs-cap: 11px;
+  --fs-sm: 12px;
+  --fs-body: 13px;
+  --fs-body-l: 14px;
+  --fs-title-s: 14px;
+  --fs-title: 16px;
+  --fs-title-l: 22px;
+  --fs-display: 30px;
+  --t-cap: 500 11px/14px var(--font);
+  --t-sm: 450 12px/16px var(--font);
+  --t-body: 450 13px/18px var(--font);
+  --t-body-l: 450 14px/20px var(--font);
+  --t-title-s: 600 14px/20px var(--font);
+  --t-title: 620 16px/22px var(--font);
+  --t-title-l: 650 22px/28px var(--font);
+  --t-display: 680 30px/36px var(--font);
+  --tr-display: -0.025em;
+  --tr-title-l: -0.018em;
+  --tr-title: -0.01em;
+  /* the first Lagoon's size names (still used by older rules) */
+  --t-11: 11px;
+  --t-12: 12px;
+  --t-13: 13px;
+  --t-14: 14px;
+  --t-16: 16px;
+  --t-20: 22px;
+  --t-24: 22px;
+  --t-32: 30px;
+
+  /* space: 4 px base */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+
+  /* radius, concentric (inner = outer - padding): tags 4 · chips 6 · buttons, rows 8 · cards, menus 12 ·
+     main surface, dialogs 16 · phone sheets 24 · pills */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 18px;
+  --r-2xl: 26px;
+  --r-full: 999px;
+  --r-pill: var(--r-full);
+
+  /* density: comfortable (Settings -> General -> Density; [data-density='compact'] below; touch in phone.css) */
+  --row-h: 34px;
+  --ctl-h: 32px;
+  --ctl-h-sm: 28px;
+  --side-row: 30px;
+  --tile-min: 148px;
+  --photo-row: 180px;
+
+  /* motion fallbacks (CSS transitions where a spring is not used) */
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-gentle: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-flight: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-snappy: 200ms;
+  --dur-gentle: 350ms;
+  --dur-bouncy: 400ms;
+  --dur-fade: 150ms;
+  /* Expressive springs (Material 3 Expressive's motion scheme: spatial springs overshoot a little and are for
+     things that move or change shape; effects springs never overshoot and are for colour and opacity). Each is a
+     damped spring sampled into linear(): fast = stiffness 800, damping ratio 0.6; default = 380, 0.8; slow = 200,
+     0.8; effects = 1600, 1.0. Use the duration next to it. */
+  --spring-fast: linear(0, 0.049, 0.168, 0.316, 0.48, 0.631, 0.77, 0.884, 0.968, 1.029, 1.067, 1.088, 1.094, 1.089, 1.079, 1.065, 1.05, 1.035, 1.022, 1.011, 1.003, 0.998, 0.994, 0.992, 0.991, 0.992, 0.993, 0.994, 0.995, 0.997, 0.998, 0.999, 1, 1, 1.001, 1.001, 1);
+  --dur-spring-fast: 414ms;
+  --spring-default: linear(0, 0.03, 0.104, 0.202, 0.31, 0.42, 0.524, 0.619, 0.7, 0.772, 0.831, 0.88, 0.919, 0.949, 0.971, 0.987, 0.999, 1.006, 1.011, 1.014, 1.015, 1.014, 1.013, 1.012, 1.011, 1.009, 1.007, 1.006, 1.005, 1.004, 1.003, 1.002, 1.001, 1.001, 1.001, 1, 1);
+  --dur-spring-default: 478ms;
+  --spring-slow: linear(0, 0.029, 0.097, 0.189, 0.291, 0.396, 0.497, 0.59, 0.675, 0.747, 0.808, 0.859, 0.9, 0.933, 0.959, 0.978, 0.992, 1.002, 1.008, 1.012, 1.014, 1.015, 1.014, 1.013, 1.012, 1.011, 1.009, 1.008, 1.006, 1.005, 1.004, 1.003, 1.002, 1.002, 1.001, 1.001, 1);
+  --dur-spring-slow: 632ms;
+  --spring-effects: linear(0, 0.043, 0.132, 0.239, 0.349, 0.453, 0.546, 0.628, 0.698, 0.756, 0.805, 0.844, 0.876, 0.902, 0.923, 0.939, 0.952, 0.963, 0.971, 0.977, 0.982, 0.986, 0.989, 0.992, 0.994, 0.995, 0.996, 0.997, 0.998, 0.998, 0.999, 0.999, 0.999, 0.999, 1, 1, 1);
+  --dur-spring-effects: 270ms;
+  /* Claude's working light (Neural Expressive): a slow hue-shifting ring of clay, honey and rose while Claude is
+     reading, thinking or applying; it settles to a steady clay edge when something needs you. */
+  --glow-1: #d9773e;
+  --glow-2: #efb45a;
+  --glow-3: #e27a8f;
+  --glow-soft: rgb(217 119 62 / 0.28);
+  --e-glow: 0 4px 14px -6px var(--glow-soft);
+  --e-lift-accent: 0 6px 16px -6px color-mix(in oklab, var(--accent-9) 55%, transparent);
+
+  /* elevation (a crisp edge and an ambient blur; translucent shadows only). e0 is a hairline. */
+  --shadow-rgb: 52 36 22;
+  --e0: 0 0 0 1px var(--line-1);
+  --e1: 0 1px 2px rgb(var(--shadow-rgb) / 0.05), 0 0 0 1px rgb(var(--shadow-rgb) / 0.06);
+  --e2: 0 4px 14px -4px rgb(var(--shadow-rgb) / 0.1), 0 1px 3px rgb(var(--shadow-rgb) / 0.05), 0 0 0 1px rgb(var(--shadow-rgb) / 0.06);
+  --e3: 0 18px 44px -12px rgb(var(--shadow-rgb) / 0.22), 0 4px 10px -2px rgb(var(--shadow-rgb) / 0.07), 0 0 0 1px rgb(var(--shadow-rgb) / 0.07);
+  --e4: 0 36px 90px -18px rgb(var(--shadow-rgb) / 0.32), 0 8px 20px -4px rgb(var(--shadow-rgb) / 0.09), 0 0 0 1px rgb(var(--shadow-rgb) / 0.07);
+  /* floating material: the tidy's bar and tray, a layer above the work (a soft ambient lift plus a lit top edge) */
+  --e-float: 0 24px 60px -16px rgb(var(--shadow-rgb) / 0.28), 0 6px 18px -6px rgb(var(--shadow-rgb) / 0.14), 0 0 0 1px rgb(var(--shadow-rgb) / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.75);
+  /* small shadows for pictures: a thumbnail, a document page, a control over a photo */
+  --e-thumb: 0 1px 3px rgb(var(--shadow-rgb) / 0.18), 0 0 0 1px rgb(var(--shadow-rgb) / 0.06);
+  --e-page: 0 1px 2px rgb(var(--shadow-rgb) / 0.12), 0 4px 12px -4px rgb(var(--shadow-rgb) / 0.18), 0 0 0 1px rgb(var(--shadow-rgb) / 0.08);
+  --e-media: 0 1px 3px rgb(0 0 0 / 0.45);
+  --hi: inset 0 1px 0 rgb(255 255 255 / 0.7);
+  --ring: 0 0 0 3px color-mix(in oklab, var(--accent-9) 22%, transparent);
+  --hover: rgb(var(--shadow-rgb) / 0.045);
+  --press: rgb(var(--shadow-rgb) / 0.08);
+
+  /* materials: glass only where content moves underneath (palette, menus, phone tab bar, the photo selection bar) */
+  --glass: color-mix(in oklab, var(--overlay) 82%, transparent);
+  --glass-strong: color-mix(in oklab, var(--overlay) 90%, transparent);
+  --glass-blur: blur(24px) saturate(1.6);
+  --media-glass: rgb(0 0 0 / 0.35);
+  --scrim: rgb(28 20 12 / 0.32);
+  --scrim-light: rgb(28 20 12 / 0.16);
+  --toast-bg: #2a231c;
+  --toast-fg: #f7f1ea;
+  --toast-fg-2: rgb(247 241 234 / 0.7);
+  --toast-accent: #f0c38c;
+  /* on dark media (photos, Quick Look) and on the dark toast, in both themes */
+  --on-media: #fff;
+  --on-media-2: rgb(255 255 255 / 0.72);
+  --media-hairline: rgb(255 255 255 / 0.9);
+  --media-shade: rgb(0 0 0 / 0.18);
+  --media-shade-2: rgb(0 0 0 / 0.45);
+  --toast-btn: rgb(255 255 255 / 0.1);
+  --toast-btn-hover: rgb(255 255 255 / 0.16);
+  --toast-hole: color-mix(in oklab, var(--toast-bg) 88%, white);
+  --claude-grad: radial-gradient(120% 120% at 20% 10%, var(--claude-8), var(--claude-9) 60%, color-mix(in oklab, var(--claude-9) 70%, black));
+  --accent-grad: linear-gradient(90deg, var(--accent-9), var(--accent-8));
+  --claude-bar: linear-gradient(90deg, var(--claude-9), var(--claude-8));
+
+  /* ---- the first Lagoon's names (aliases for one release) ---- */
+  --text: var(--text-1);
+  --line: var(--line-1);
+  --line-strong: var(--line-2);
+  --canvas-2: var(--surface-3);
+  --accent: var(--accent-9);
+  --accent-hover: var(--accent-10);
+  --accent-text: var(--accent-11);
+  --accent-soft: var(--accent-2);
+  --accent-soft-2: var(--accent-1);
+  --accent-bright: var(--accent-8);
+  --accent-ring: color-mix(in oklab, var(--accent-9) 28%, transparent);
+  --sel: var(--accent-3);
+  --claude: var(--claude-9);
+  --claude-text: var(--claude-11);
+  --claude-soft: var(--claude-2);
+  --claude-soft-2: var(--claude-1);
+  --claude-line: var(--claude-6);
+  --ok: var(--ok-11);
+  --ok-soft: var(--ok-3);
+  --ok-fill: var(--ok-9);
+  --warn: var(--warn-11);
+  --warn-soft: var(--warn-3);
+  --warn-fill: var(--warn-9);
+  --danger: var(--danger-11);
+  --danger-soft: var(--danger-3);
+  --danger-fill: var(--danger-9);
+  --info: var(--info-11);
+  --info-soft: var(--info-3);
+  --info-fill: var(--info-9);
+  --c-people: var(--cat-people);
+  --c-food: var(--cat-food);
+  --c-nature: var(--cat-nature);
+  --c-travel: var(--cat-places);
+  --c-events: var(--cat-events);
+  --c-pets: var(--cat-pets);
+  --c-screens: var(--cat-screens);
+  --c-docs: var(--cat-docs);
+  --c-memes: var(--cat-memes);
+  --c-things: var(--cat-things);
+  --c-other: var(--cat-other);
+  --k-folder: var(--kind-folder);
+  --k-image: var(--kind-image);
+  --k-video: var(--kind-video);
+  --k-audio: var(--kind-audio);
+  --k-doc: var(--kind-doc);
+  --k-code: var(--kind-code);
+  --k-archive: var(--kind-archive);
+  --k-sheet: var(--kind-sheet);
+  --k-subtitle: var(--kind-subtitle);
+  --k-other: var(--kind-other);
+  --inner-hi: var(--hi);
+  --aurora: none;
+  /* v1 names */
+  --ease: var(--ease-snappy);
+  --dur: 150ms;
+  --sidebar-w: 236px;
+  --claude-w: 372px;
+  --bg: var(--canvas);
+  --sidebar: var(--canvas);
+  --panel: var(--surface-2);
+  --pop-bg: var(--overlay);
+  --input-bg: var(--surface-3);
+  --line-sidebar: var(--line-1);
+  --accent-line: color-mix(in oklab, var(--accent-9) 50%, transparent);
+  --hover-strong: var(--press);
+  --zebra: color-mix(in oklab, var(--text-1) 1.6%, transparent);
+  --side-hover: var(--hover);
+  --side-active: var(--accent-2);
+  --seg-bg: var(--surface-3);
+  --seg-on: var(--surface);
+  --usage-bg: var(--line-1);
+  --code-bg: color-mix(in oklab, var(--text-1) 6%, transparent);
+  --bubble-user: var(--accent-2);
+  --bubble-user-line: var(--accent-3);
+  --ql-bg: var(--canvas);
+  --page-bg: var(--surface);
+  --shadow-pop: var(--e3);
+  --folder-back: color-mix(in oklab, var(--kind-folder) 88%, black);
+  --folder-front: color-mix(in oklab, var(--kind-folder) 62%, white);
+  --folder-shine: color-mix(in oklab, var(--kind-folder) 30%, white);
+  --folder-glyph: color-mix(in oklab, var(--kind-folder) 50%, black);
+  --share-bg: var(--surface-3);
+  --share-stroke: var(--text-3);
+  --st-queued-fg: var(--warn-11);
+  --st-queued-bg: var(--warn-3);
+  --st-seen-fg: var(--info-11);
+  --st-seen-bg: var(--info-3);
+  --st-working-fg: var(--accent-11);
+  --st-working-bg: var(--accent-2);
+  --st-needs-fg: var(--claude-11);
+  --st-needs-bg: var(--claude-2);
+  --st-done-fg: var(--ok-11);
+  --st-done-bg: var(--ok-3);
+  --st-failed-fg: var(--danger-11);
+  --st-failed-bg: var(--danger-3);
+  --online: var(--ok-9);
+}
+
+/* Dark: depth from lighter surfaces as things rise (canvas -> surface -> overlay) and a top highlight, not from
+   heavier shadows. The same values twice: the system's dark, and the explicit choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --shadow-rgb: 0 0 0;
+    --e1: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.055);
+    --e2: 0 6px 18px -6px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06);
+    --e3: 0 18px 44px -10px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.06);
+    --e4: 0 36px 90px -16px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 1px 0 rgb(255 255 255 / 0.06);
+    --hi: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    --e-float: 0 28px 70px -16px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 1px 0 rgb(255 255 255 / 0.08);
+    --hover: rgb(255 236 215 / 0.05);
+    --press: rgb(255 236 215 / 0.09);
+    --scrim: rgb(0 0 0 / 0.5);
+    --scrim-light: rgb(0 0 0 / 0.3);
+    --toast-bg: #352d25;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --shadow-rgb: 0 0 0;
+  --e1: 0 1px 2px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.055);
+  --e2: 0 6px 18px -6px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --e3: 0 18px 44px -10px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --e4: 0 36px 90px -16px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --hi: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --e-float: 0 28px 70px -16px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --hover: rgb(255 236 215 / 0.05);
+  --press: rgb(255 236 215 / 0.09);
+  --scrim: rgb(0 0 0 / 0.5);
+  --scrim-light: rgb(0 0 0 / 0.3);
+  --toast-bg: #352d25;
+}
+
+/* ---- colours: generated by scripts/palette.mjs (do not edit by hand) ---- */
+:root {
+  --canvas: #f3eee8;
+  --surface: #fffefb;
+  --surface-2: #faf8f3;
+  --surface-3: #f0ebe4;
+  --overlay: #fffefc;
+  --sunken: #f7f3ed;
+  --text-1: #231c18;
+  --text-2: #564e48;
+  --text-3: #6a635c;
+  --text-4: #969089;
+  --line-1: #e7e2db;
+  --line-2: #dad4cc;
+  --field: #867f77;
+  --accent-1: #fef8ef;
+  --accent-2: #fcefdb;
+  --accent-3: #f7e3c5;
+  --accent-6: #d5b087;
+  --accent-8: #ab723c;
+  --accent-9: #423127;
+  --accent-10: #31231a;
+  --accent-11: #66442c;
+  --accent-12: #2d1e14;
+  --on-accent: #fdfaf3;
+  --claude-1: #fff8f5;
+  --claude-2: #ffeee7;
+  --claude-3: #ffe0d3;
+  --claude-6: #ebad95;
+  --claude-8: #ea906d;
+  --claude-9: #bb582e;
+  --claude-11: #9e441d;
+  --on-claude: #ffffff;
+  --ok-3: #d7f4dc;
+  --ok-9: #25984d;
+  --ok-11: #206b38;
+  --warn-3: #ffecc1;
+  --warn-9: #efa831;
+  --warn-11: #8a5619;
+  --danger-3: #ffe4e3;
+  --danger-9: #d33944;
+  --danger-11: #af2934;
+  --info-3: #deedff;
+  --info-9: #3778d7;
+  --info-11: #245bab;
+  --violet-3: #ece7ff;
+  --violet-9: #7e5acc;
+  --violet-11: #6646a8;
+  --cat-people: #bc598c;
+  --cat-food: #bb6802;
+  --cat-nature: #319751;
+  --cat-places: #3284d0;
+  --cat-events: #876cca;
+  --cat-pets: #0096a8;
+  --cat-screens: #75838a;
+  --cat-docs: #6079d3;
+  --cat-memes: #7e8900;
+  --cat-things: #c06325;
+  --cat-other: #738488;
+  --kind-folder: #c07100;
+  --kind-folder-soft: #ffedd9;
+  --kind-image: #2e9e52;
+  --kind-image-soft: #e1f7e5;
+  --kind-video: #d15c56;
+  --kind-video-soft: #ffe8e5;
+  --kind-audio: #bf5da2;
+  --kind-audio-soft: #ffe8f7;
+  --kind-doc: #5981e0;
+  --kind-doc-soft: #e5f0ff;
+  --kind-pdf: #d15b5c;
+  --kind-pdf-soft: #ffe8e6;
+  --kind-code: #8e71d6;
+  --kind-code-soft: #f1ecff;
+  --kind-archive: #8d8d00;
+  --kind-archive-soft: #f1f3d9;
+  --kind-sheet: #00a166;
+  --kind-sheet-soft: #def7e9;
+  --kind-subtitle: #0094ce;
+  --kind-subtitle-soft: #dbf5ff;
+  --kind-other: #79898e;
+  --kind-other-soft: #edf1f2;
+  --viz-1: #b9742e;
+  --viz-2: #4d86d9;
+  --viz-3: #339a83;
+  --viz-4: #b464ae;
+  --viz-5: #429c5a;
+  --viz-6: #8c74cc;
+  --viz-7: #ac7d00;
+  --viz-8: #728b92;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --canvas: #110e0b;
+    --surface: #1a1613;
+    --surface-2: #15120f;
+    --surface-3: #27221e;
+    --overlay: #25211d;
+    --sunken: #13100d;
+    --text-1: #f0ece5;
+    --text-2: #c0b9b1;
+    --text-3: #a19a92;
+    --text-4: #706b64;
+    --line-1: #2a2522;
+    --line-2: #3a3430;
+    --field: #787069;
+    --accent-1: #1a1510;
+    --accent-2: #241d14;
+    --accent-3: #3b2d1c;
+    --accent-6: #6a5339;
+    --accent-8: #e2b57c;
+    --accent-9: #eadcc5;
+    --accent-10: #f7eddc;
+    --accent-11: #e7cda5;
+    --accent-12: #f9edd9;
+    --on-accent: #221812;
+    --claude-1: #1a120f;
+    --claude-2: #281710;
+    --claude-3: #391f14;
+    --claude-6: #7a4530;
+    --claude-8: #ffa37f;
+    --claude-9: #e88761;
+    --claude-11: #f2a588;
+    --on-claude: #250f07;
+    --ok-3: #102b17;
+    --ok-9: #53be70;
+    --ok-11: #7cd591;
+    --warn-3: #332305;
+    --warn-9: #f2b036;
+    --warn-11: #f4c26a;
+    --danger-3: #39191a;
+    --danger-9: #ef6567;
+    --danger-11: #f79494;
+    --info-3: #14243c;
+    --info-9: #6a9fee;
+    --info-11: #92bdfb;
+    --violet-3: #28213c;
+    --violet-9: #a58bec;
+    --violet-11: #c2b1f8;
+    --cat-people: #e688b6;
+    --cat-food: #e49652;
+    --cat-nature: #6cc180;
+    --cat-places: #69b0f7;
+    --cat-events: #b19af2;
+    --cat-pets: #04c1d0;
+    --cat-screens: #a0adb4;
+    --cat-docs: #8ca6fa;
+    --cat-memes: #a8b44f;
+    --cat-things: #ea925f;
+    --cat-other: #9faeb2;
+    --kind-folder: #e29940;
+    --kind-folder-soft: #372105;
+    --kind-image: #65c27c;
+    --kind-image-soft: #112d18;
+    --kind-video: #f4877f;
+    --kind-video-soft: #3c1b19;
+    --kind-audio: #e387c5;
+    --kind-audio-soft: #371c2e;
+    --kind-doc: #81a8ff;
+    --kind-doc-soft: #1a2540;
+    --kind-pdf: #f48684;
+    --kind-pdf-soft: #3c1b1b;
+    --kind-code: #b198f7;
+    --kind-code-soft: #28213d;
+    --kind-archive: #b0b240;
+    --kind-archive-soft: #282805;
+    --kind-sheet: #4dc58d;
+    --kind-sheet-soft: #092e1d;
+    --kind-subtitle: #31baef;
+    --kind-subtitle-soft: #012b3b;
+    --kind-other: #9faeb2;
+    --kind-other-soft: #232729;
+    --viz-1: #da924f;
+    --viz-2: #6ba5fb;
+    --viz-3: #57b9a1;
+    --viz-4: #d582ce;
+    --viz-5: #62bb78;
+    --viz-6: #ab93ed;
+    --viz-7: #cd9c1f;
+    --viz-8: #90aab0;
+  }
+}
+:root[data-theme='dark'] {
+  --canvas: #110e0b;
+  --surface: #1a1613;
+  --surface-2: #15120f;
+  --surface-3: #27221e;
+  --overlay: #25211d;
+  --sunken: #13100d;
+  --text-1: #f0ece5;
+  --text-2: #c0b9b1;
+  --text-3: #a19a92;
+  --text-4: #706b64;
+  --line-1: #2a2522;
+  --line-2: #3a3430;
+  --field: #787069;
+  --accent-1: #1a1510;
+  --accent-2: #241d14;
+  --accent-3: #3b2d1c;
+  --accent-6: #6a5339;
+  --accent-8: #e2b57c;
+  --accent-9: #eadcc5;
+  --accent-10: #f7eddc;
+  --accent-11: #e7cda5;
+  --accent-12: #f9edd9;
+  --on-accent: #221812;
+  --claude-1: #1a120f;
+  --claude-2: #281710;
+  --claude-3: #391f14;
+  --claude-6: #7a4530;
+  --claude-8: #ffa37f;
+  --claude-9: #e88761;
+  --claude-11: #f2a588;
+  --on-claude: #250f07;
+  --ok-3: #102b17;
+  --ok-9: #53be70;
+  --ok-11: #7cd591;
+  --warn-3: #332305;
+  --warn-9: #f2b036;
+  --warn-11: #f4c26a;
+  --danger-3: #39191a;
+  --danger-9: #ef6567;
+  --danger-11: #f79494;
+  --info-3: #14243c;
+  --info-9: #6a9fee;
+  --info-11: #92bdfb;
+  --violet-3: #28213c;
+  --violet-9: #a58bec;
+  --violet-11: #c2b1f8;
+  --cat-people: #e688b6;
+  --cat-food: #e49652;
+  --cat-nature: #6cc180;
+  --cat-places: #69b0f7;
+  --cat-events: #b19af2;
+  --cat-pets: #04c1d0;
+  --cat-screens: #a0adb4;
+  --cat-docs: #8ca6fa;
+  --cat-memes: #a8b44f;
+  --cat-things: #ea925f;
+  --cat-other: #9faeb2;
+  --kind-folder: #e29940;
+  --kind-folder-soft: #372105;
+  --kind-image: #65c27c;
+  --kind-image-soft: #112d18;
+  --kind-video: #f4877f;
+  --kind-video-soft: #3c1b19;
+  --kind-audio: #e387c5;
+  --kind-audio-soft: #371c2e;
+  --kind-doc: #81a8ff;
+  --kind-doc-soft: #1a2540;
+  --kind-pdf: #f48684;
+  --kind-pdf-soft: #3c1b1b;
+  --kind-code: #b198f7;
+  --kind-code-soft: #28213d;
+  --kind-archive: #b0b240;
+  --kind-archive-soft: #282805;
+  --kind-sheet: #4dc58d;
+  --kind-sheet-soft: #092e1d;
+  --kind-subtitle: #31baef;
+  --kind-subtitle-soft: #012b3b;
+  --kind-other: #9faeb2;
+  --kind-other-soft: #232729;
+  --viz-1: #da924f;
+  --viz-2: #6ba5fb;
+  --viz-3: #57b9a1;
+  --viz-4: #d582ce;
+  --viz-5: #62bb78;
+  --viz-6: #ab93ed;
+  --viz-7: #cd9c1f;
+  --viz-8: #90aab0;
+}
+/* ---- end of generated colours ---- */
+
+/* Density: Compact (Settings -> General -> Density). */
+:root[data-density='compact'] {
+  --row-h: 28px;
+  --ctl-h: 28px;
+  --side-row: 28px;
+  --tile-min: 120px;
+  --photo-row: 140px;
+}
+
+/* Reduced motion (the OS setting, or Settings -> General -> Motion: data-motion on <html>):
+   CSS transitions become short fades; nothing slides or scales. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) {
+    --dur-snappy: 120ms;
+    --dur-gentle: 120ms;
+    --dur-bouncy: 120ms;
+    --spring-fast: linear;
+    --spring-default: linear;
+    --spring-slow: linear;
+    --spring-effects: linear;
+    --dur-spring-fast: 120ms;
+    --dur-spring-default: 120ms;
+    --dur-spring-slow: 120ms;
+    --dur-spring-effects: 120ms;
+  }
+}
+:root[data-motion='reduced'] {
+  --dur-snappy: 120ms;
+  --dur-gentle: 120ms;
+  --dur-bouncy: 120ms;
+  --spring-fast: linear;
+  --spring-default: linear;
+  --spring-slow: linear;
+  --spring-effects: linear;
+  --dur-spring-fast: 120ms;
+  --dur-spring-default: 120ms;
+  --dur-spring-slow: 120ms;
+  --dur-spring-effects: 120ms;
+}
+
+/* Reduced transparency: glass becomes solid. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: var(--overlay);
+    --glass-strong: var(--overlay);
+    --glass-blur: none;
+  }
+}

@@ -1,0 +1,445 @@
+# Agentic Filesystem: a web file browser (web) and an analysis worker (worker), plus a request queue
+# that a Claude session serves. Neither container ever writes to your files: every change is a plan
+# that the applier (afs-apply) runs after you approve it.
+#
+#   - The host's / is mounted READ-ONLY at /host in both containers (recursively read-only, rslave so
+#     automounted shares show up). Each healthcheck fails if any mount there turns writable.
+#     Settings -> Volumes picks what is shown. See docs/operations.md, "Volumes".
+#   - Published on ${APP_BIND}:${APP_PORT} (127.0.0.1 unless you change it).
+#   - Images are built locally and tagged :local.
+#   - ./data is split by owner (the init service prepares it, and migrates a phase 1/2 folder once):
+#     data/server (web: app.db, index.db, thumbs/, plans/, secrets/ with the tokens) and data/worker
+#     (worker: photos/). The worker never mounts data/server, so it can't forge approvals or plans.
+# A deployment folder can use this file directly (cp .env.example .env) or extend its services from
+# its own docker-compose.yml (see docs/operations.md, "Deployment folder").
+
+x-afs-env: &afs-env
+  # Every setting is a key in schemas/config.v1.json; empty = its default. See docs/configuration.md.
+  TZ: ${TZ:-UTC}
+  AFS_ALLOWED_HOSTS: ${AFS_ALLOWED_HOSTS:-}
+  AFS_VOLUME_MODE: ${AFS_VOLUME_MODE:-}
+  AFS_VOLUMES: ${AFS_VOLUMES:-}
+  AFS_VOLUME_FOLDERS: ${AFS_VOLUME_FOLDERS:-}
+  AFS_WRITABLE_VOLUMES: ${AFS_WRITABLE_VOLUMES:-}
+  AFS_RECYCLE: ${AFS_RECYCLE:-}
+  AFS_EXCLUDE: ${AFS_EXCLUDE:-}
+  AFS_HIDDEN_NAMES: ${AFS_HIDDEN_NAMES:-}
+  AFS_CRAWL_SKIP: ${AFS_CRAWL_SKIP:-}
+  AFS_HOME_PREFIXES: ${AFS_HOME_PREFIXES:-}
+  AFS_PROTECTED: ${AFS_PROTECTED:-}
+  AFS_WARN_PREFIXES: ${AFS_WARN_PREFIXES:-}
+  AFS_INDEX_SCHEDULE: ${AFS_INDEX_SCHEDULE:-}
+  AFS_INDEX_MAX_AGE_H: ${AFS_INDEX_MAX_AGE_H:-}
+  AFS_INDEX_CONCURRENCY: ${AFS_INDEX_CONCURRENCY:-}
+  AFS_INDEX_LAYOUT: ${AFS_INDEX_LAYOUT:-}
+  AFS_OLLAMA_URL: ${AFS_OLLAMA_URL:-}
+  AFS_IMMICH_ML_URL: ${AFS_IMMICH_ML_URL:-}
+  AFS_PROVIDERS_ALLOW_REMOTE: ${AFS_PROVIDERS_ALLOW_REMOTE:-}
+  AFS_PROVIDERS_EMBED_IMAGE: ${AFS_PROVIDERS_EMBED_IMAGE:-}
+  AFS_PROVIDERS_FACE_DETECT: ${AFS_PROVIDERS_FACE_DETECT:-}
+  AFS_PROVIDERS_LLM_CHAT: ${AFS_PROVIDERS_LLM_CHAT:-}
+  AFS_PROVIDERS_VLM_CHAT: ${AFS_PROVIDERS_VLM_CHAT:-}
+  AFS_PROVIDERS_EMBED_TEXT_DOC: ${AFS_PROVIDERS_EMBED_TEXT_DOC:-}
+  AFS_PROVIDERS_OCR_RECOGNIZE: ${AFS_PROVIDERS_OCR_RECOGNIZE:-}
+  AFS_PROVIDERS_ASR_TRANSCRIBE: ${AFS_PROVIDERS_ASR_TRANSCRIBE:-}
+  AFS_PROVIDERS_GEO_REVERSE: ${AFS_PROVIDERS_GEO_REVERSE:-}
+  AFS_PROVIDERS_CLOUD_ALLOWED: ${AFS_PROVIDERS_CLOUD_ALLOWED:-}
+  AFS_DOWNLOAD_CACHE: ${AFS_DOWNLOAD_CACHE:-}
+  AFS_WORKER_RESOURCES: ${AFS_WORKER_RESOURCES:-}
+  AFS_CLIP_MODEL: ${AFS_CLIP_MODEL:-}
+  AFS_FACE_MODEL: ${AFS_FACE_MODEL:-}
+  AFS_FACE_MIN_SCORE: ${AFS_FACE_MIN_SCORE:-}
+  AFS_YUNET_MIN_SCORE: ${AFS_YUNET_MIN_SCORE:-}
+  AFS_ML_CONCURRENCY: ${AFS_ML_CONCURRENCY:-}
+  AFS_READ_THREADS: ${AFS_READ_THREADS:-}
+  AFS_VLM_MODEL: ${AFS_VLM_MODEL:-}
+  AFS_VLM_BUSY_GB: ${AFS_VLM_BUSY_GB:-}
+  AFS_MIN_SHORT_SIDE: ${AFS_MIN_SHORT_SIDE:-}
+  AFS_ZS_MIN_PROB: ${AFS_ZS_MIN_PROB:-}
+  AFS_UNSURE_MARGIN: ${AFS_UNSURE_MARGIN:-}
+  AFS_HEAD_MIN_LABELS: ${AFS_HEAD_MIN_LABELS:-}
+  AFS_SIMILAR_COSINE: ${AFS_SIMILAR_COSINE:-}
+  AFS_SIMILAR_WINDOW_S: ${AFS_SIMILAR_WINDOW_S:-}
+  AFS_PHASH_MAX_DISTANCE: ${AFS_PHASH_MAX_DISTANCE:-}
+  AFS_SUMMARY_MODEL: ${AFS_SUMMARY_MODEL:-}
+  AFS_SUMMARY_FAST_MODEL: ${AFS_SUMMARY_FAST_MODEL:-}
+  AFS_ORGANIZE_HASH_GB: ${AFS_ORGANIZE_HASH_GB:-}
+  AFS_SUGGEST_ROOTS: ${AFS_SUGGEST_ROOTS:-}
+  AFS_SWEEP_EXCLUDE: ${AFS_SWEEP_EXCLUDE:-}
+  AFS_SWEEP_TIME: ${AFS_SWEEP_TIME:-}
+  AFS_SWEEP_HASH_GB: ${AFS_SWEEP_HASH_GB:-}
+  AFS_QUESTIONS_PER_SESSION: ${AFS_QUESTIONS_PER_SESSION:-}
+  AFS_APPLIER_MODE: ${AFS_APPLIER_MODE:-}
+  AFS_RUNNER_ENABLED: ${AFS_RUNNER_ENABLED:-}
+  AFS_RUNNER_PAUSED: ${AFS_RUNNER_PAUSED:-}
+  AFS_RUNNER_MODEL: ${AFS_RUNNER_MODEL:-}
+  AFS_RUNNER_BACKEND: ${AFS_RUNNER_BACKEND:-}
+  AFS_RUNNER_MODELS: ${AFS_RUNNER_MODELS:-}
+  AFS_RUNNER_MAX_USD_RUN: ${AFS_RUNNER_MAX_USD_RUN:-}
+  AFS_RUNNER_MAX_USD_DAY: ${AFS_RUNNER_MAX_USD_DAY:-}
+  AFS_RUNNER_MAX_USD_ORG: ${AFS_RUNNER_MAX_USD_ORG:-}
+  AFS_TERMS_NOTICE_ACK: ${AFS_TERMS_NOTICE_ACK:-}
+  AFS_RUNNER_MAX_TURNS: ${AFS_RUNNER_MAX_TURNS:-}
+  AFS_RUNNER_TIMEOUT_S: ${AFS_RUNNER_TIMEOUT_S:-}
+  AFS_RUNNER_CONCURRENCY: ${AFS_RUNNER_CONCURRENCY:-}
+  AFS_INTERACTIVE_GRACE_S: ${AFS_INTERACTIVE_GRACE_S:-}
+  AFS_NIGHT_START: ${AFS_NIGHT_START:-}
+  AFS_NIGHT_END: ${AFS_NIGHT_END:-}
+  AFS_NIGHT_AVOID: ${AFS_NIGHT_AVOID:-}
+  AFS_NIGHT_CONCURRENCY: ${AFS_NIGHT_CONCURRENCY:-}
+  AFS_INTEGRATIONS_ALLOW_REMOTE: ${AFS_INTEGRATIONS_ALLOW_REMOTE:-}
+  AFS_INTEGRATIONS_PROTECT_FOUND: ${AFS_INTEGRATIONS_PROTECT_FOUND:-}
+  AFS_INTEGRATIONS_SCAN_DAILY: ${AFS_INTEGRATIONS_SCAN_DAILY:-}
+  AFS_INTEGRATIONS_SCAN_TIME: ${AFS_INTEGRATIONS_SCAN_TIME:-}
+  AFS_INTEGRATIONS_NET_PROBES: ${AFS_INTEGRATIONS_NET_PROBES:-}
+  AFS_INTEGRATIONS_MDNS: ${AFS_INTEGRATIONS_MDNS:-}
+  AFS_LOCKED: ${AFS_LOCKED:-}
+  AFS_UI_SHELL: ${AFS_UI_SHELL:-}
+  # Phase 1 and 2 names, still read for one release (the logs list the ones in use).
+  ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+  NAS_ROOTS: ${NAS_ROOTS:-}
+  AFS_WRITE_ROOTS: ${AFS_WRITE_ROOTS:-}
+  HIDDEN_NAMES: ${HIDDEN_NAMES:-}
+  CRAWL_SKIP: ${CRAWL_SKIP:-}
+  AFS_HOME_ROOTS: ${AFS_HOME_ROOTS:-}
+  PHOTO_WARN_PREFIXES: ${PHOTO_WARN_PREFIXES:-}
+  CRAWL_TIME: ${CRAWL_TIME:-}
+  CRAWL_MAX_AGE_HOURS: ${CRAWL_MAX_AGE_HOURS:-}
+  CRAWL_CONCURRENCY: ${CRAWL_CONCURRENCY:-}
+  OLLAMA_URL: ${OLLAMA_URL:-}
+  IMMICH_ML_URL: ${IMMICH_ML_URL:-}
+  CLIP_MODEL: ${CLIP_MODEL:-}
+  FACE_MODEL: ${FACE_MODEL:-}
+  FACE_MIN_SCORE: ${FACE_MIN_SCORE:-}
+  ML_CONCURRENCY: ${ML_CONCURRENCY:-}
+  READ_THREADS: ${READ_THREADS:-}
+  VLM_MODEL: ${VLM_MODEL:-}
+  VLM_BUSY_GB: ${VLM_BUSY_GB:-}
+  MIN_SHORT_SIDE: ${MIN_SHORT_SIDE:-}
+  ZS_MIN_PROB: ${ZS_MIN_PROB:-}
+  UNSURE_MARGIN: ${UNSURE_MARGIN:-}
+  HEAD_MIN_LABELS: ${HEAD_MIN_LABELS:-}
+  SIMILAR_COSINE: ${SIMILAR_COSINE:-}
+  SIMILAR_WINDOW_S: ${SIMILAR_WINDOW_S:-}
+  PHASH_MAX_DISTANCE: ${PHASH_MAX_DISTANCE:-}
+  SUMMARY_MODEL: ${SUMMARY_MODEL:-}
+  SUMMARY_FAST_MODEL: ${SUMMARY_FAST_MODEL:-}
+  ORGANIZE_HASH_GB: ${ORGANIZE_HASH_GB:-}
+  SUGGEST_ROOTS: ${SUGGEST_ROOTS:-}
+  SWEEP_EXCLUDE: ${SWEEP_EXCLUDE:-}
+  SWEEP_TIME: ${SWEEP_TIME:-}
+  SWEEP_HASH_GB: ${SWEEP_HASH_GB:-}
+  QUESTIONS_PER_SESSION: ${QUESTIONS_PER_SESSION:-}
+  AFS_VOLUMES_LOCK: ${AFS_VOLUMES_LOCK:-}
+
+services:
+  # Runs once before web and worker: creates data/server, data/worker and the tokens, and migrates a
+  # phase 1/2 data folder by renames (data/MIGRATED lists them). It starts as root only to give uid 1000
+  # what Docker created as root (a fresh ./data and ./state), then drops to uid 1000 for everything else.
+  init:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    image: agentic-filesystem-web:${AFS_TAG:-local}
+    command: ["node", "src/init.js"]
+    user: "0:0"
+    read_only: true
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DATA_ROOT: /data
+      STATE_ROOT: /state
+      AFS_UID: "1000"
+    volumes:
+      - ${AFS_DATA:-./data}:/data
+      # Only so that a ./state that Docker creates as root is given to uid 1000 (the applier container's
+      # journal); init never reads what is inside.
+      - ${AFS_STATE_DIR:-./state}:/state
+    restart: "no"
+
+  web:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    image: agentic-filesystem-web:${AFS_TAG:-local}
+    container_name: ${AFS_NAME:-afs}-web
+    networks:
+      default:
+        aliases: ["${AFS_NAME:-afs}-web"]
+    init: true
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      <<: *afs-env
+      PORT: "8080"
+      DATA_DIR: /data/server
+      HOST_ROOT: /host
+      AFS_UID: "1000"
+      WORKER_URL: http://${AFS_NAME:-afs}-worker:8090
+      # Sign-in: the scrypt hash from `afs set-password` (preferred) or a plaintext password.
+      # Neither set = no sign-in (the UI shows a banner).
+      AFS_PASSWORD_HASH: ${AFS_PASSWORD_HASH:-}
+      AFS_PASSWORD: ${AFS_PASSWORD:-}
+    volumes:
+      - type: bind
+        source: /
+        target: /host
+        read_only: true
+        bind:
+          propagation: rslave
+          recursive: readonly
+      - ${AFS_DATA:-./data}/server:/data/server
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports:
+      - "${AFS_BIND:-${APP_BIND:-127.0.0.1}}:${AFS_PORT:-${APP_PORT:-10109}}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+      # cpu (default; ONNX Runtime on the CPU), gpu (with compose.gpu-nvidia.yaml) or slim (no ONNX Runtime)
+      target: ${AFS_WORKER_TARGET:-cpu}
+    image: agentic-filesystem-worker:${AFS_TAG:-local}
+    # No container_name, so `docker compose up -d --scale worker=2` works: jobs are leased in jobs.db, and the
+    # worker holding the primary lease announces its address to web (boards, the classifier, the sweep).
+    # Web reaches the workers by this alias on the project network (never a bare "worker", which other
+    # stacks on a shared network may use too).
+    networks:
+      default:
+        aliases: ["${AFS_NAME:-afs}-worker"]
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      <<: *afs-env
+      PORT: "8090"
+      DATA_DIR: /data/worker
+      HOST_ROOT: /host
+      AFS_UID: "1000"
+      WEB_URL: http://${AFS_NAME:-afs}-web:8080
+    volumes:
+      - type: bind
+        source: /
+        target: /host
+        read_only: true
+        bind:
+          propagation: rslave
+          recursive: readonly
+      - ${AFS_DATA:-./data}/worker:/data/worker
+      # Written only by the installer (profile tools), after the admin's consent; read-only here.
+      - ${AFS_DATA:-./data}/models:/data/models:ro
+      - ${AFS_DATA:-./data}/tools:/data/tools:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request,sys; sys.exit(0 if json.load(urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=8))['nasReadOnly'] else 1)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+  # The applier (profile "applier"): applies plans approved in the app (applier.mode=auto). The only
+  # service that may write to your files, and only to the writable volumes you mount into it read-write
+  # at /host<path> (see compose.override.example.yaml). Its journal (undo logs) is AFS_STATE_DIR on the
+  # host, which no other service mounts. A host install can run `afs-apply serve` instead
+  # (scripts/install-applier-service.sh); then leave this profile off.
+  applier:
+    profiles: ["applier"]
+    build:
+      context: .
+      dockerfile: applier/Dockerfile
+    image: agentic-filesystem-applier:${AFS_TAG:-local}
+    container_name: ${AFS_NAME:-afs}-applier
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      <<: *afs-env
+      AFS_HOME: /app
+      AFS_URL: http://${AFS_NAME:-afs}-web:8080
+      AFS_HOST_ROOT: /host
+      AFS_STATE_DIR: /state
+      AFS_APPLIER_TOKEN_FILE: /run/afs/applier.token
+    volumes:
+      - ${AFS_DATA:-./data}/server/secrets/applier.token:/run/afs/applier.token:ro
+      - ${AFS_STATE_DIR:-./state}:/state
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      web:
+        condition: service_started
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+  # The installer (profile tools): a one-shot run that downloads what the admin approved in the app
+  # (Settings -> Tools), from the pinned URLs in manifests/*.json, verified by sha256. The only service
+  # that writes data/models and data/tools, and the only one meant to reach the internet:
+  #   docker compose run --rm installer            (or: afs tools install <id>)
+  # AFS_DOWNLOAD_CACHE (optional): a folder of verified downloads it reuses instead of the network.
+  installer:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+      target: ${AFS_WORKER_TARGET:-cpu}
+    image: agentic-filesystem-worker:${AFS_TAG:-local}
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["python", "-m", "afs_worker.tools.install"]
+    command: ["run"]
+    environment:
+      DATA_DIR: /data/worker
+      WEB_URL: http://${AFS_NAME:-afs}-web:8080
+      AFS_DOWNLOAD_CACHE: ${AFS_DOWNLOAD_CACHE:+/cache}
+    volumes:
+      - ${AFS_DATA:-./data}/worker/worker.token:/data/worker/worker.token:ro
+      - ${AFS_DATA:-./data}/models:/data/models
+      - ${AFS_DATA:-./data}/tools:/data/tools
+      - ${AFS_DOWNLOAD_CACHE:-${AFS_DATA:-./data}/tools}:/cache:ro
+    depends_on:
+      web:
+        condition: service_started
+    restart: "no"
+
+  # The installer service (profile "installer", on in .env.example's COMPOSE_PROFILES): the same installer, always
+  # on (decision 6). It installs what the admin approves in the app (Settings -> AI & Tools: Install is the
+  # consent), claims each request so nothing runs twice, reports bytes, percent and speed, and retries a failed
+  # download. It reaches only the download hosts pinned in manifests/ (every redirect is checked too). The host
+  # applier's install runner stays as the alternative (it is used when this service is not running).
+  installer-service:
+    profiles: ["installer"]
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+      target: ${AFS_WORKER_TARGET:-cpu}
+    image: agentic-filesystem-worker:${AFS_TAG:-local}
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["python", "-m", "afs_worker.tools.install"]
+    command: ["serve"]
+    environment:
+      DATA_DIR: /data/worker
+      WEB_URL: http://${AFS_NAME:-afs}-web:8080
+      AFS_DOWNLOAD_CACHE: ${AFS_DOWNLOAD_CACHE:+/cache}
+    volumes:
+      - ${AFS_DATA:-./data}/worker/worker.token:/data/worker/worker.token:ro
+      - ${AFS_DATA:-./data}/models:/data/models
+      - ${AFS_DATA:-./data}/tools:/data/tools
+      - ${AFS_DOWNLOAD_CACHE:-${AFS_DATA:-./data}/tools}:/cache:ro
+    depends_on:
+      web:
+        condition: service_started
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+  # The background agent (profile agent; off by default): answers requests when no interactive session
+  # does, with an agent tool run headless in a container whose volumes are read-only. It can only propose plans.
+  # It starts only with COMPOSE_PROFILES=agent AND AFS_RUNNER_ENABLED=true, and needs the admin's own
+  # credential: for Claude Code (the default) in .env (AFS_RUNNER_CLAUDE_OAUTH_TOKEN from `claude setup-token`, or
+  # AFS_RUNNER_ANTHROPIC_API_KEY). Codex, OpenCode or Gemini CLI: list them in AFS_RUNNER_AGENT_CLIS, pick one in
+  # Settings -> Claude -> Background agent, and give it a key there or in .env, or mount its login folder
+  # (compose.override.example.yaml). See docs/agent.md.
+  agent:
+    profiles: ["agent"]
+    build:
+      context: .
+      dockerfile: runner/Dockerfile
+      args:
+        CLAUDE_CODE_VERSION: ${AFS_RUNNER_CLAUDE_VERSION:-2.1.323}
+        AGENT_CLIS: ${AFS_RUNNER_AGENT_CLIS:-claude-code}
+        CODEX_VERSION: ${AFS_RUNNER_CODEX_VERSION:-0.130.0}
+        OPENCODE_VERSION: ${AFS_RUNNER_OPENCODE_VERSION:-1.18.3}
+        GEMINI_CLI_VERSION: ${AFS_RUNNER_GEMINI_CLI_VERSION:-0.42.0}
+    image: agentic-filesystem-runner:${AFS_TAG:-local}
+    container_name: ${AFS_NAME:-afs}-agent
+    user: "1000:1000"
+    read_only: true
+    init: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      <<: *afs-env
+      AFS_URL: http://${AFS_NAME:-afs}-web:8080
+      AFS_HOST_ROOT: /host
+      AFS_RUNNER_DATA: /data/runner
+      AFS_RUNNER_TOKEN_FILE: /data/runner/runner.token
+      CLAUDE_CONFIG_DIR: /data/runner/claude
+      CLAUDE_CODE_OAUTH_TOKEN: ${AFS_RUNNER_CLAUDE_OAUTH_TOKEN:-}
+      ANTHROPIC_API_KEY: ${AFS_RUNNER_ANTHROPIC_API_KEY:-}
+      CODEX_API_KEY: ${AFS_RUNNER_CODEX_API_KEY:-}
+      GEMINI_API_KEY: ${AFS_RUNNER_GEMINI_API_KEY:-}
+      AFS_RUNNER_LOGINS: /run/agent-logins
+      DISABLE_UPDATES: "1"
+      DISABLE_AUTOUPDATER: "1"
+    volumes:
+      - type: bind
+        source: /
+        target: /host
+        read_only: true
+        bind:
+          propagation: rslave
+          recursive: readonly
+      - ${AFS_DATA:-./data}/runner:/data/runner
+    depends_on:
+      web:
+        condition: service_started
+    stop_grace_period: 40s
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped

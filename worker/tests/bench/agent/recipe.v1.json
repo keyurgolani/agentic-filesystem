@@ -1,0 +1,60 @@
+{
+ "recipe": "household-v1",
+ "why": "Documents by domain, then entity; photos by event; screenshots by year.",
+ "evidence": [
+  "cluster:docs"
+ ],
+ "top": "family",
+ "families": {
+  "documents": {
+   "levels": [
+    {
+     "facet": "domain"
+    },
+    {
+     "facet": "entity",
+     "min_group": 3,
+     "otherwise": null
+    },
+    {
+     "facet": "period",
+     "granularity": "year",
+     "only_if_over": 25
+    }
+   ]
+  },
+  "photos": {
+   "levels": [
+    {
+     "facet": "fixed",
+     "name": "Photos"
+    },
+    {
+     "facet": "event",
+     "group": "Events",
+     "by_year": true,
+     "otherwise": "Everyday"
+    }
+   ]
+  }
+ },
+ "limits": {
+  "max_depth": 4,
+  "top_breadth": [
+   3,
+   12
+  ],
+  "split_over": 25,
+  "min_folder": 3
+ },
+ "existing": {
+  "mode": "extend",
+  "anchors": []
+ },
+ "units": {
+  "move_whole": "ask"
+ },
+ "rename": {
+  "kinds": {}
+ }
+}

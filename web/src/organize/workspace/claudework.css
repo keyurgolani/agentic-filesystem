@@ -1,0 +1,272 @@
+/* Claude for this organization (Claude-first wave 2, WP-C14a): the consent card, how thorough with the estimate, the
+   work queue, spend, What Claude saw, and What Claude learned. Lagoon 2: clay is Claude, never urgency. */
+.cw {
+  margin: 8px 12px;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--e1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font: var(--t-sm);
+  color: var(--text-2);
+}
+.cw-skel {
+  height: 120px;
+  margin: 8px 12px;
+  border-radius: var(--r-lg);
+}
+.cw-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cw-h h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text-1);
+}
+.cw-h .sp,
+.cw-line .sp {
+  flex: 1;
+}
+.cw-line {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cw-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-1);
+}
+.cw-label {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-3);
+}
+.cw-what {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cw-what li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.cw-what li .ico {
+  flex: none;
+  color: var(--ok-9);
+}
+.cw-what li.never {
+  color: var(--text-3);
+}
+.cw-what li.never .ico {
+  color: var(--text-4);
+}
+.cw-fine {
+  margin: 0;
+  font-size: 12px;
+}
+.cw-est {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.cw-est .ico {
+  flex: none;
+  color: var(--claude-9);
+  transform: translateY(2px);
+}
+.cw-limit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cw-limit label {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.cw-limit .ui-input,
+.cw-limit input {
+  max-width: 120px;
+}
+.cw-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cw-model,
+.cw-wait {
+  color: var(--text-3);
+}
+.cw-wait {
+  color: var(--claude-11);
+}
+.cw-spend .cw-line b {
+  color: var(--text-1);
+}
+.cw-summary {
+  margin: 0;
+  color: var(--text-1);
+}
+.cw-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cw-lrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-height: 32px;
+}
+.cw-lrow .t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cw-lrow .t b {
+  color: var(--text-1);
+  font-weight: 600;
+}
+.cw-lrow .a {
+  display: flex;
+  gap: 2px;
+}
+.cw-chips {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.cw-saw p {
+  margin: 0 0 8px;
+}
+.cw-saw-t {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.cw-saw-t th,
+.cw-saw-t td {
+  padding: 4px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--line-1);
+}
+.cw-saw-t th {
+  color: var(--text-3);
+  font-weight: 600;
+}
+.cw-saw {
+  max-height: 60vh;
+  overflow: auto;
+}
+.cw-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 64vh;
+  overflow: auto;
+}
+.cw-preview img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-md);
+}
+.cw-snippet {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  font: var(--t-cap);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.cw.compact {
+  margin: 8px 12px 12px;
+}
+@media (max-width: 720px) {
+  .cw-lrow .a {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+/* What Claude checked (wave 3, WP-C9): the reviews' effect and the blind audit's score. */
+.cw-review .cw-line {
+  font-size: 13px;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.cw-review .cw-line > svg,
+.cw-review .cw-line > .ui-pill {
+  flex: none;
+  margin-top: 2px;
+}
+/* Wave 4 (WP-C11): Claude's narrative and the rules. */
+.cw-narr .ui-claude-say p {
+  margin: 0;
+}
+.cw-folders {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: var(--t-sm);
+}
+.cw-folders li {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) 1fr;
+  gap: 8px;
+}
+.cw-nlist {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  font: var(--t-sm);
+  color: var(--text-2);
+}
+@media (max-width: 760px) {
+  .cw-folders li {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+/* Two names of one bank or employer (wave 4, WP-C14b: the profile corrections flow). */
+.cw-merge {
+  max-width: 180px;
+  height: 28px;
+  padding: 0 6px;
+  font: var(--t-sm);
+}
+/* A rule's name over its actions (the rail is narrow). */
+.cw-lrow.cw-rule {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.cw-lrow.cw-rule .a {
+  justify-content: flex-start;
+}

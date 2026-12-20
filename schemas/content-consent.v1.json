@@ -1,0 +1,71 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/content-consent.v1.json",
+ "title": "What an agent may see of a place or an organization's content (CLAUDE-ENGINE.md §6.1; DECISIONS 1, 2).",
+ "description": "local_only: nothing; names (every place's default): paths, names, counts, dates, local labels, never content; samples: + thumbnails on contact sheets and redacted snippets of sampled items, never sensitive items; deep: + redacted text of sensitive documents, never their images, never protected files. This is not consent.v1.json (that one is the admin's answer to a download).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "scope",
+  "level"
+ ],
+ "properties": {
+  "scope": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kind",
+    "id"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "place",
+      "organization",
+      "default"
+     ]
+    },
+    "id": {
+     "type": "string",
+     "maxLength": 4096,
+     "description": "a place path, an organization id, or \"*\""
+    }
+   }
+  },
+  "level": {
+   "enum": [
+    "local_only",
+    "names",
+    "samples",
+    "deep"
+   ]
+  },
+  "rev": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "deep_confirmed": {
+   "type": "boolean",
+   "description": "Deep needs a second, explicit confirmation"
+  },
+  "by": {
+   "type": "string",
+   "maxLength": 80
+  },
+  "at": {
+   "type": "integer"
+  },
+  "via": {
+   "enum": [
+    "ui",
+    "default",
+    "policy"
+   ]
+  },
+  "why": {
+   "type": "string",
+   "maxLength": 300,
+   "description": "why a level is forced (an adult or private place is local_only)"
+  }
+ }
+}

@@ -1,0 +1,113 @@
+.gal {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  background: var(--aurora), var(--canvas);
+  color: var(--text);
+}
+.gal-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 24px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--line-1);
+}
+.gal-head h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.gal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  gap: 16px;
+  padding: 20px 24px 120px;
+}
+.gal-sec {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--e2);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.gal-sec h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text-2);
+}
+.gal-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gal-grow {
+  flex: 1;
+}
+.gal-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.gal-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 32px);
+  gap: 6px;
+  color: var(--text-2);
+}
+.gal-icons span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.gal-flip {
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft-2);
+  color: var(--accent-text);
+}
+@media (max-width: 640px) {
+  .gal-head {
+    padding: 12px 16px;
+  }
+  .gal-grid {
+    padding: 16px 16px 120px;
+  }
+  .gal-cards {
+    grid-template-columns: 1fr;
+  }
+}
+.gal-swatches {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.gal-swatches span {
+  width: 34px;
+  height: 22px;
+  border-radius: var(--r-sm);
+}
+.gal-wt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text-2);
+}

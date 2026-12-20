@@ -1,0 +1,242 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/recipe.v1.json",
+ "title": "A structure recipe: which facets become folder levels, per family, with limits (DECISION-TREE.md §6.1).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "recipe",
+  "families"
+ ],
+ "properties": {
+  "recipe": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9-]{0,40}$"
+  },
+  "why": {
+   "type": "string",
+   "maxLength": 600
+  },
+  "tradeoff": {
+   "type": "string",
+   "maxLength": 400
+  },
+  "evidence": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 40,
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z_]+:[^\\s]{1,160}$",
+    "maxLength": 170
+   }
+  },
+  "top": {
+   "enum": [
+    "family",
+    "none"
+   ]
+  },
+  "families": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "levels"
+    ],
+    "properties": {
+     "levels": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "facet"
+       ],
+       "properties": {
+        "facet": {
+         "type": "string",
+         "pattern": "^(fixed|family|domain|entity|person|doc_type|period|event|content|unit|platform|provenance|project|place|subject|screen_shows|status)$"
+        },
+        "name": {
+         "type": "string",
+         "maxLength": 80,
+         "description": "the folder name of a fixed level"
+        },
+        "group": {
+         "type": "string",
+         "maxLength": 80
+        },
+        "by_year": {
+         "type": "boolean"
+        },
+        "otherwise": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "maxLength": 80
+        },
+        "min_group": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 1000
+        },
+        "only_if_over": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 100000
+        },
+        "granularity": {
+         "enum": [
+          "year",
+          "month",
+          "day",
+          "decade",
+          "tax_year",
+          "school_year"
+         ]
+        },
+        "threshold": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 100000
+        },
+        "domains": {
+         "type": "array",
+         "maxItems": 20,
+         "items": {
+          "type": "string",
+          "maxLength": 80
+         },
+         "description": "the level applies only to items in these areas (a person's own records under the person; shared ones by area); the others skip it"
+        }
+       }
+      }
+     },
+     "name_style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "date": {
+        "type": "string",
+        "maxLength": 20
+       },
+       "case": {
+        "enum": [
+         "Title",
+         "Sentence",
+         "lower",
+         "keep"
+        ]
+       }
+      }
+     },
+     "options": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "limits": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "max_depth": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 6
+    },
+    "top_breadth": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60
+     }
+    },
+    "split_over": {
+     "type": "integer",
+     "minimum": 5,
+     "maximum": 1000
+    },
+    "min_folder": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100
+    }
+   }
+  },
+  "existing": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "mode": {
+     "enum": [
+      "extend",
+      "replace",
+      "keep"
+     ]
+    },
+    "anchors": {
+     "type": "array",
+     "maxItems": 200,
+     "items": {
+      "type": "string",
+      "maxLength": 200
+     }
+    }
+   }
+  },
+  "units": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "Decision 7: units are never broken apart; they may move whole.",
+   "properties": {
+    "move_whole": {
+     "enum": [
+      "ask",
+      "yes",
+      "no"
+     ]
+    }
+   }
+  },
+  "rename": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "Decision 8: asked every run, per document kind; photos and units are never renamed.",
+   "properties": {
+    "kinds": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string",
+      "maxLength": 120
+     }
+    }
+   }
+  },
+  "uncertain": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "docs/organization-model.md: a document read below this confidence, or with nothing known about it, goes to one folder to review (Inbox) instead of a guessed one; never one already in a folder the owner made.",
+   "properties": {
+    "folder": {
+     "type": "string",
+     "maxLength": 80
+    },
+    "below": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    }
+   }
+  }
+ }
+}

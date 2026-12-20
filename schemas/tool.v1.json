@@ -1,0 +1,77 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/tool.v1.json",
+ "title": "A trusted tool source (manifests/tools.json entry).",
+ "type": "object",
+ "required": [
+  "id",
+  "version",
+  "platforms",
+  "licence",
+  "unlocks"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "title": {
+   "type": "string"
+  },
+  "version": {
+   "type": "string"
+  },
+  "licence": {
+   "type": "string"
+  },
+  "unlocks": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "platforms": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "url",
+     "size",
+     "sha256"
+    ],
+    "properties": {
+     "url": {
+      "type": "string",
+      "pattern": "^https://"
+     },
+     "size": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    }
+   }
+  },
+  "install": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "tar.xz"
+     ]
+    },
+    "strip": {
+     "type": "integer"
+    },
+    "bins": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

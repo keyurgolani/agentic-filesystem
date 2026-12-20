@@ -1,0 +1,74 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/action-plan.v1.json",
+ "title": "An action plan: writes to another service (INTEGRATIONS §4.3)",
+ "description": "Approved in the app like a file plan (bound to the sha256 of its canonical JSON) and run by the worker, which reads each file read-only and sends it. No volume changes, so the applier is not involved. A follow-up recycle is a separate file plan.",
+ "type": "object",
+ "required": [
+  "version",
+  "id",
+  "ops"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "version": {
+   "const": 1
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^a[0-9a-f]{12}$"
+  },
+  "kind": {
+   "const": "action"
+  },
+  "title": {
+   "type": "string",
+   "maxLength": 200
+  },
+  "created_by": {
+   "type": "object"
+  },
+  "ops": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 2000,
+   "items": {
+    "$ref": "#/$defs/op"
+   }
+  }
+ },
+ "$defs": {
+  "op": {
+   "type": "object",
+   "required": [
+    "op",
+    "integration",
+    "path"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "op": {
+     "enum": [
+      "send_to"
+     ]
+    },
+    "integration": {
+     "type": "string",
+     "pattern": "^[a-z0-9][a-z0-9-]{0,60}$"
+    },
+    "path": {
+     "type": "string",
+     "pattern": "^/",
+     "maxLength": 4096
+    },
+    "sha1": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^[0-9a-f]{40}$"
+    }
+   }
+  }
+ }
+}

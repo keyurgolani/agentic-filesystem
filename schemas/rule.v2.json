@@ -1,0 +1,264 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/rule.v2.json",
+ "title": "A learned rule, v2: rule.v1 plus attribute predicates, prototypes, scope and measured precision (CLAUDE-ENGINE.md §2i).",
+ "description": "Every rule.v1 document is a valid rule.v2 (all additions are optional). Rules decide facets, never paths; an agent may only propose them (state proposed) and the owner approves.",
+ "type": "object",
+ "required": [
+  "id",
+  "kind",
+  "name",
+  "locations",
+  "provenance",
+  "enabled"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "id": {
+   "type": [
+    "string",
+    "integer"
+   ]
+  },
+  "name": {
+   "type": "string",
+   "maxLength": 400
+  },
+  "kind": {
+   "enum": [
+    "filing",
+    "keeper_prefer",
+    "scope_policy",
+    "dismiss",
+    "naming",
+    "grouping",
+    "choice",
+    "exclude",
+    "order"
+   ]
+  },
+  "organizer": {
+   "enum": [
+    "files",
+    "photos",
+    "*"
+   ]
+  },
+  "locations": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^/"
+   },
+   "description": "path prefixes; [] = global"
+  },
+  "subfolders": {
+   "type": "boolean"
+  },
+  "targets": {
+   "enum": [
+    "files",
+    "dirs"
+   ]
+  },
+  "filter_mode": {
+   "enum": [
+    "all",
+    "any",
+    "none"
+   ]
+  },
+  "filters": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  },
+  "actions": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   },
+   "description": "proposals only; never executed directly"
+  },
+  "decision": {},
+  "key": {
+   "type": "string",
+   "description": "the store's key (scope, choice:<card>, exclude:<card>, pattern, prefer, usual:<card>, dismiss:<card>)"
+  },
+  "provenance": {
+   "type": "object",
+   "required": [
+    "source",
+    "explicit"
+   ],
+   "properties": {
+    "source": {
+     "type": "string"
+    },
+    "at": {
+     "type": "integer"
+    },
+    "explicit": {
+     "type": "boolean"
+    },
+    "user_id": {
+     "type": "string"
+    }
+   }
+  },
+  "enabled": {
+   "type": "boolean"
+  },
+  "version": {
+   "const": 2
+  },
+  "scope": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kind"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "global",
+      "place",
+      "folder",
+      "organization"
+     ]
+    },
+    "path": {
+     "type": "string",
+     "pattern": "^/",
+     "maxLength": 4096
+    },
+    "org": {
+     "type": "string",
+     "pattern": "^o[0-9a-f]{12}$"
+    }
+   }
+  },
+  "matcher": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "attrs": {
+     "type": "array",
+     "maxItems": 12,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "key",
+       "op"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "maxLength": 80
+       },
+       "op": {
+        "enum": [
+         "eq",
+         "ne",
+         "in",
+         "re",
+         "gte",
+         "lte",
+         "exists",
+         "missing"
+        ]
+       },
+       "value": {}
+      }
+     }
+    },
+    "alias": {
+     "type": "string",
+     "pattern": "^e:[a-z0-9_-]{1,60}$"
+    },
+    "prototype": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "facet",
+      "value"
+     ],
+     "properties": {
+      "facet": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]{0,40}(\\.[a-z0-9_]{1,40})?$"
+      },
+      "value": {
+       "type": "string",
+       "maxLength": 81
+      },
+      "space": {
+       "type": "string",
+       "maxLength": 120
+      },
+      "min_cos": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "n": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    },
+    "glob": {
+     "type": "string",
+     "maxLength": 400
+    }
+   }
+  },
+  "sets": {
+   "type": "object",
+   "description": "facet -> value this rule decides (it never names a path: paths are compiled from facets)",
+   "additionalProperties": {
+    "type": "string",
+    "maxLength": 81
+   }
+  },
+  "measured": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "precision": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0,
+     "maximum": 1
+    },
+    "coverage": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0,
+     "maximum": 1
+    },
+    "n": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "at": {
+     "type": "integer"
+    }
+   }
+  },
+  "state": {
+   "enum": [
+    "proposed",
+    "approved",
+    "disabled"
+   ],
+   "description": "the owner approves a rule before it applies"
+  }
+ }
+}

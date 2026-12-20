@@ -1,0 +1,65 @@
+{
+ "batch": "b00000001",
+ "facet": "subject",
+ "model": {
+  "provider": "claude-code",
+  "model": "sonnet",
+  "tier": "normal"
+ },
+ "verdicts": [
+  {
+   "item": "#56",
+   "verdict": "ok"
+  },
+  {
+   "item": "#57",
+   "verdict": "ok"
+  },
+  {
+   "item": "#58",
+   "verdict": "change",
+   "value": "screen.ui",
+   "reason": "a settings screen, not a meme"
+  },
+  {
+   "item": "#59",
+   "verdict": "change",
+   "value": "screen.ui",
+   "reason": "a settings screen, not a meme"
+  },
+  {
+   "item": "#67",
+   "verdict": "change",
+   "value": "moment.people",
+   "reason": "a family photo shown in a chat"
+  },
+  {
+   "item": "#68",
+   "verdict": "change",
+   "value": "moment.people",
+   "reason": "a family photo shown in a chat"
+  },
+  {
+   "item": "#69",
+   "verdict": "unsure"
+  },
+  {
+   "item": "#79",
+   "verdict": "change",
+   "value": "forward",
+   "reason": "a greeting forwarded in a chat"
+  },
+  {
+   "item": "#80",
+   "verdict": "change",
+   "value": "forward",
+   "reason": "a greeting forwarded in a chat"
+  },
+  {
+   "item": "#81",
+   "verdict": "change",
+   "value": "forward",
+   "reason": "a greeting forwarded in a chat"
+  }
+ ]
+}

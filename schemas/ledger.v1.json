@@ -1,0 +1,98 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/ledger.v1.json",
+ "title": "One derivative an agent was given (the ledger; \"What Claude saw\").",
+ "description": "A row per item per derivative; sensitive or protected items never get a row below deep (and never as images): the sensitive-leak gate counts these.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "org",
+  "derivative",
+  "consent_level",
+  "consent_rev",
+  "at"
+ ],
+ "properties": {
+  "id": {
+   "type": "integer"
+  },
+  "org": {
+   "type": "string",
+   "pattern": "^o[0-9a-f]{12}$"
+  },
+  "task": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 40
+  },
+  "run": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 80
+  },
+  "agent": {
+   "type": "string",
+   "maxLength": 40,
+   "description": "the agent provider (claude-code by default) or \"interactive\""
+  },
+  "sha1": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^[0-9a-f]{40}$"
+  },
+  "item": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 40
+  },
+  "derivative": {
+   "enum": [
+    "sheet_tile",
+    "snippet",
+    "face_crop",
+    "folder_map",
+    "transcript_excerpt",
+    "sheet"
+   ]
+  },
+  "file": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 300,
+   "description": "the agent-view file it is in, relative to data/agent-view/<org>/"
+  },
+  "bytes": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "tokens": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "consent_level": {
+   "enum": [
+    "local_only",
+    "names",
+    "samples",
+    "deep"
+   ]
+  },
+  "consent_rev": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "at": {
+   "type": "integer"
+  }
+ }
+}

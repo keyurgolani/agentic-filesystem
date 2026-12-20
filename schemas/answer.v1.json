@@ -1,0 +1,27 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/answer.v1.json",
+ "title": "The answer to a question.",
+ "type": "object",
+ "properties": {
+  "question_id": {
+   "type": "integer"
+  },
+  "option_key": {},
+  "text": {
+   "type": "string"
+  },
+  "user_id": {
+   "type": "string"
+  },
+  "at": {
+   "type": "integer"
+  },
+  "remember": {
+   "enum": [
+    "none",
+    "rule"
+   ]
+  }
+ }
+}

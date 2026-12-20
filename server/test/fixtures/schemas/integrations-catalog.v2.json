@@ -1,0 +1,890 @@
+{
+ "valid": [
+  {
+   "version": 2,
+   "kinds": {
+    "ollama": {
+     "title": "Ollama",
+     "category": "ai",
+     "value": "F",
+     "where": "network",
+     "protocol": "ollama",
+     "auth": {
+      "kind": "none"
+     },
+     "provides": [
+      {
+       "cap": "llm.chat",
+       "trust": "read",
+       "needs_auth": false
+      }
+     ]
+    },
+    "openai": {
+     "title": "OpenAI",
+     "category": "ai",
+     "value": "F",
+     "where": "cloud",
+     "protocol": "openai",
+     "hosts": [
+      "api.openai.com"
+     ],
+     "auth": {
+      "kind": "bearer",
+      "fields": [
+       "api_key"
+      ]
+     },
+     "provides": [
+      {
+       "cap": "llm.chat",
+       "trust": "read",
+       "needs_auth": true
+      }
+     ],
+     "content_notice": true,
+     "data_leaves": "The prompt.",
+     "docs_url": "https://platform.openai.com/docs",
+     "pricing": "Pay per use",
+     "defaults": {
+      "base_url": "https://api.openai.com/v1",
+      "models": {
+       "llm.chat": "gpt-5-mini"
+      }
+     }
+    }
+   },
+   "uses": [
+    {
+     "id": "names",
+     "title": "Write names",
+     "what": "Summaries.",
+     "caps": [
+      "llm.chat"
+     ],
+     "pin": [
+      "llm.chat"
+     ],
+     "choices": [
+      {
+       "id": "ollama",
+       "kind": "ollama",
+       "where": "network",
+       "status": "ready"
+      },
+      {
+       "id": "openai",
+       "kind": "openai",
+       "where": "cloud",
+       "status": "ready"
+      },
+      {
+       "id": "bedrock",
+       "title": "Amazon Bedrock",
+       "where": "cloud",
+       "status": "planned",
+       "note": "Needs AWS request signing."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "version": 1,
+    "kinds": {
+     "ollama": {
+      "title": "Ollama",
+      "category": "ai",
+      "value": "F",
+      "where": "network",
+      "protocol": "ollama",
+      "auth": {
+       "kind": "none"
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": false
+       }
+      ]
+     },
+     "openai": {
+      "title": "OpenAI",
+      "category": "ai",
+      "value": "F",
+      "where": "cloud",
+      "protocol": "openai",
+      "hosts": [
+       "api.openai.com"
+      ],
+      "auth": {
+       "kind": "bearer",
+       "fields": [
+        "api_key"
+       ]
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": true
+       }
+      ],
+      "content_notice": true,
+      "data_leaves": "The prompt.",
+      "docs_url": "https://platform.openai.com/docs",
+      "pricing": "Pay per use",
+      "defaults": {
+       "base_url": "https://api.openai.com/v1",
+       "models": {
+        "llm.chat": "gpt-5-mini"
+       }
+      }
+     }
+    },
+    "uses": [
+     {
+      "id": "names",
+      "title": "Write names",
+      "what": "Summaries.",
+      "caps": [
+       "llm.chat"
+      ],
+      "pin": [
+       "llm.chat"
+      ],
+      "choices": [
+       {
+        "id": "ollama",
+        "kind": "ollama",
+        "where": "network",
+        "status": "ready"
+       },
+       {
+        "id": "openai",
+        "kind": "openai",
+        "where": "cloud",
+        "status": "ready"
+       },
+       {
+        "id": "bedrock",
+        "title": "Amazon Bedrock",
+        "where": "cloud",
+        "status": "planned",
+        "note": "Needs AWS request signing."
+       }
+      ]
+     }
+    ]
+   },
+   "must be 2"
+  ],
+  [
+   {
+    "version": 2,
+    "kinds": {
+     "ollama": {
+      "title": "Ollama",
+      "category": "ai",
+      "value": "F",
+      "where": "network",
+      "protocol": "ollama",
+      "auth": {
+       "kind": "none"
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": false
+       }
+      ]
+     },
+     "openai": {
+      "title": "OpenAI",
+      "category": "ai",
+      "value": "F",
+      "where": "cloud",
+      "protocol": "openai",
+      "auth": {
+       "kind": "bearer",
+       "fields": [
+        "api_key"
+       ]
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": true
+       }
+      ],
+      "content_notice": true,
+      "data_leaves": "The prompt.",
+      "docs_url": "https://platform.openai.com/docs",
+      "pricing": "Pay per use",
+      "defaults": {
+       "base_url": "https://api.openai.com/v1",
+       "models": {
+        "llm.chat": "gpt-5-mini"
+       }
+      }
+     }
+    },
+    "uses": [
+     {
+      "id": "names",
+      "title": "Write names",
+      "what": "Summaries.",
+      "caps": [
+       "llm.chat"
+      ],
+      "pin": [
+       "llm.chat"
+      ],
+      "choices": [
+       {
+        "id": "ollama",
+        "kind": "ollama",
+        "where": "network",
+        "status": "ready"
+       },
+       {
+        "id": "openai",
+        "kind": "openai",
+        "where": "cloud",
+        "status": "ready"
+       },
+       {
+        "id": "bedrock",
+        "title": "Amazon Bedrock",
+        "where": "cloud",
+        "status": "planned",
+        "note": "Needs AWS request signing."
+       }
+      ]
+     }
+    ]
+   },
+   "hosts: required"
+  ],
+  [
+   {
+    "version": 2,
+    "kinds": {
+     "ollama": {
+      "title": "Ollama",
+      "category": "ai",
+      "value": "F",
+      "where": "network",
+      "protocol": "ollama",
+      "auth": {
+       "kind": "none"
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": false
+       }
+      ]
+     },
+     "openai": {
+      "title": "OpenAI",
+      "category": "ai",
+      "value": "F",
+      "where": "cloud",
+      "protocol": "openai",
+      "hosts": [
+       "api.openai.com"
+      ],
+      "auth": {
+       "kind": "bearer",
+       "fields": [
+        "api_key"
+       ]
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": true
+       }
+      ],
+      "content_notice": false,
+      "data_leaves": "The prompt.",
+      "docs_url": "https://platform.openai.com/docs",
+      "pricing": "Pay per use",
+      "defaults": {
+       "base_url": "https://api.openai.com/v1",
+       "models": {
+        "llm.chat": "gpt-5-mini"
+       }
+      }
+     }
+    },
+    "uses": [
+     {
+      "id": "names",
+      "title": "Write names",
+      "what": "Summaries.",
+      "caps": [
+       "llm.chat"
+      ],
+      "pin": [
+       "llm.chat"
+      ],
+      "choices": [
+       {
+        "id": "ollama",
+        "kind": "ollama",
+        "where": "network",
+        "status": "ready"
+       },
+       {
+        "id": "openai",
+        "kind": "openai",
+        "where": "cloud",
+        "status": "ready"
+       },
+       {
+        "id": "bedrock",
+        "title": "Amazon Bedrock",
+        "where": "cloud",
+        "status": "planned",
+        "note": "Needs AWS request signing."
+       }
+      ]
+     }
+    ]
+   },
+   "must be true"
+  ],
+  [
+   {
+    "version": 2,
+    "kinds": {
+     "ollama": {
+      "title": "Ollama",
+      "category": "ai",
+      "value": "F",
+      "where": "network",
+      "protocol": "ollama",
+      "auth": {
+       "kind": "none"
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": false
+       }
+      ]
+     },
+     "openai": {
+      "title": "OpenAI",
+      "category": "ai",
+      "value": "F",
+      "where": "internet",
+      "protocol": "openai",
+      "hosts": [
+       "api.openai.com"
+      ],
+      "auth": {
+       "kind": "bearer",
+       "fields": [
+        "api_key"
+       ]
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": true
+       }
+      ],
+      "content_notice": true,
+      "data_leaves": "The prompt.",
+      "docs_url": "https://platform.openai.com/docs",
+      "pricing": "Pay per use",
+      "defaults": {
+       "base_url": "https://api.openai.com/v1",
+       "models": {
+        "llm.chat": "gpt-5-mini"
+       }
+      }
+     }
+    },
+    "uses": [
+     {
+      "id": "names",
+      "title": "Write names",
+      "what": "Summaries.",
+      "caps": [
+       "llm.chat"
+      ],
+      "pin": [
+       "llm.chat"
+      ],
+      "choices": [
+       {
+        "id": "ollama",
+        "kind": "ollama",
+        "where": "network",
+        "status": "ready"
+       },
+       {
+        "id": "openai",
+        "kind": "openai",
+        "where": "cloud",
+        "status": "ready"
+       },
+       {
+        "id": "bedrock",
+        "title": "Amazon Bedrock",
+        "where": "cloud",
+        "status": "planned",
+        "note": "Needs AWS request signing."
+       }
+      ]
+     }
+    ]
+   },
+   "must be one of"
+  ],
+  [
+   {
+    "version": 2,
+    "kinds": {
+     "ollama": {
+      "title": "Ollama",
+      "category": "ai",
+      "value": "F",
+      "where": "network",
+      "protocol": "ollama",
+      "auth": {
+       "kind": "none"
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": false
+       }
+      ]
+     },
+     "openai": {
+      "title": "OpenAI",
+      "category": "ai",
+      "value": "F",
+      "where": "cloud",
+      "protocol": "openai",
+      "hosts": [
+       "api.openai.com"
+      ],
+      "auth": {
+       "kind": "bearer",
+       "fields": [
+        "api_key"
+       ]
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": true
+       }
+      ],
+      "content_notice": true,
+      "data_leaves": "The prompt.",
+      "docs_url": "https://platform.openai.com/docs",
+      "pricing": "Pay per use",
+      "defaults": {
+       "base_url": "http://api.openai.com/v1",
+       "models": {
+        "llm.chat": "gpt-5-mini"
+       }
+      }
+     }
+    },
+    "uses": [
+     {
+      "id": "names",
+      "title": "Write names",
+      "what": "Summaries.",
+      "caps": [
+       "llm.chat"
+      ],
+      "pin": [
+       "llm.chat"
+      ],
+      "choices": [
+       {
+        "id": "ollama",
+        "kind": "ollama",
+        "where": "network",
+        "status": "ready"
+       },
+       {
+        "id": "openai",
+        "kind": "openai",
+        "where": "cloud",
+        "status": "ready"
+       },
+       {
+        "id": "bedrock",
+        "title": "Amazon Bedrock",
+        "where": "cloud",
+        "status": "planned",
+        "note": "Needs AWS request signing."
+       }
+      ]
+     }
+    ]
+   },
+   "does not match"
+  ],
+  [
+   {
+    "version": 2,
+    "kinds": {
+     "ollama": {
+      "title": "Ollama",
+      "category": "ai",
+      "value": "F",
+      "where": "network",
+      "protocol": "ollama",
+      "auth": {
+       "kind": "none"
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": false
+       }
+      ]
+     },
+     "openai": {
+      "title": "OpenAI",
+      "category": "ai",
+      "value": "F",
+      "where": "cloud",
+      "protocol": "openai",
+      "hosts": [
+       "api.openai.com"
+      ],
+      "auth": {
+       "kind": "bearer",
+       "fields": [
+        "api_key"
+       ]
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": true
+       }
+      ],
+      "content_notice": true,
+      "data_leaves": "The prompt.",
+      "docs_url": "https://platform.openai.com/docs",
+      "pricing": "Pay per use",
+      "defaults": {
+       "base_url": "https://api.openai.com/v1",
+       "models": {
+        "llm.chat": "gpt-5-mini"
+       }
+      }
+     }
+    },
+    "uses": [
+     {
+      "id": "names",
+      "title": "Write names",
+      "what": "Summaries.",
+      "caps": [
+       "llm.chat"
+      ],
+      "pin": [
+       "llm.chat"
+      ],
+      "choices": [
+       {
+        "id": "ollama",
+        "kind": "ollama",
+        "where": "network",
+        "status": "ready"
+       },
+       {
+        "id": "openai",
+        "kind": "openai",
+        "where": "cloud",
+        "status": "ready"
+       },
+       {
+        "id": "bedrock",
+        "title": "Amazon Bedrock",
+        "where": "cloud",
+        "status": "planned"
+       }
+      ]
+     }
+    ]
+   },
+   "note: required"
+  ],
+  [
+   {
+    "version": 2,
+    "kinds": {
+     "ollama": {
+      "title": "Ollama",
+      "category": "ai",
+      "value": "F",
+      "where": "network",
+      "protocol": "ollama",
+      "auth": {
+       "kind": "none"
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": false
+       }
+      ]
+     },
+     "openai": {
+      "title": "OpenAI",
+      "category": "ai",
+      "value": "F",
+      "where": "cloud",
+      "protocol": "openai",
+      "hosts": [
+       "api.openai.com"
+      ],
+      "auth": {
+       "kind": "bearer",
+       "fields": [
+        "api_key"
+       ]
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": true
+       }
+      ],
+      "content_notice": true,
+      "data_leaves": "The prompt.",
+      "docs_url": "https://platform.openai.com/docs",
+      "pricing": "Pay per use",
+      "defaults": {
+       "base_url": "https://api.openai.com/v1",
+       "models": {
+        "llm.chat": "gpt-5-mini"
+       }
+      }
+     }
+    },
+    "uses": [
+     {
+      "id": "names",
+      "title": "Write names",
+      "what": "Summaries.",
+      "caps": [
+       "llm.chat"
+      ],
+      "pin": [
+       "llm.chat"
+      ],
+      "choices": [
+       {
+        "id": "ollama",
+        "where": "network",
+        "status": "ready"
+       },
+       {
+        "id": "openai",
+        "kind": "openai",
+        "where": "cloud",
+        "status": "ready"
+       },
+       {
+        "id": "bedrock",
+        "title": "Amazon Bedrock",
+        "where": "cloud",
+        "status": "planned",
+        "note": "Needs AWS request signing."
+       }
+      ]
+     }
+    ]
+   },
+   "kind: required"
+  ],
+  [
+   {
+    "version": 2,
+    "kinds": {
+     "ollama": {
+      "title": "Ollama",
+      "category": "ai",
+      "value": "F",
+      "where": "network",
+      "protocol": "ollama",
+      "auth": {
+       "kind": "none"
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": false
+       }
+      ]
+     },
+     "openai": {
+      "title": "OpenAI",
+      "category": "ai",
+      "value": "F",
+      "where": "cloud",
+      "protocol": "openai",
+      "hosts": [
+       "api.openai.com"
+      ],
+      "auth": {
+       "kind": "bearer",
+       "fields": [
+        "api_key"
+       ]
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": true
+       }
+      ],
+      "content_notice": true,
+      "data_leaves": "The prompt.",
+      "docs_url": "https://platform.openai.com/docs",
+      "pricing": "Pay per use",
+      "defaults": {
+       "base_url": "https://api.openai.com/v1",
+       "models": {
+        "llm.chat": "gpt-5-mini"
+       }
+      }
+     }
+    },
+    "uses": [
+     {
+      "id": "names",
+      "title": "Write names",
+      "what": "Summaries.",
+      "caps": [
+       "llm.chat"
+      ],
+      "pin": [
+       "llm.chat"
+      ],
+      "choices": [
+       {
+        "id": "ollama",
+        "kind": "ollama",
+        "where": "network",
+        "status": "ready"
+       },
+       {
+        "id": "openai",
+        "kind": "openai",
+        "where": "cloud",
+        "status": "ready"
+       },
+       {
+        "id": "bedrock",
+        "title": "Amazon Bedrock",
+        "where": "cloud",
+        "status": "planned",
+        "note": "Needs AWS request signing."
+       },
+       {
+        "id": "x",
+        "where": "builtin",
+        "status": "ready",
+        "title": "X"
+       }
+      ]
+     }
+    ]
+   },
+   "provider: required"
+  ],
+  [
+   {
+    "version": 2,
+    "kinds": {
+     "ollama": {
+      "title": "Ollama",
+      "category": "ai",
+      "value": "F",
+      "where": "network",
+      "protocol": "ollama",
+      "auth": {
+       "kind": "none"
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": false
+       }
+      ]
+     },
+     "openai": {
+      "title": "OpenAI",
+      "category": "ai",
+      "value": "F",
+      "where": "cloud",
+      "protocol": "openai",
+      "hosts": [
+       "api.openai.com"
+      ],
+      "auth": {
+       "kind": "bearer",
+       "fields": [
+        "api_key"
+       ]
+      },
+      "provides": [
+       {
+        "cap": "llm.chat",
+        "trust": "read",
+        "needs_auth": true
+       }
+      ],
+      "content_notice": true,
+      "data_leaves": "The prompt.",
+      "docs_url": "https://platform.openai.com/docs",
+      "pricing": "Pay per use",
+      "defaults": {
+       "base_url": "https://api.openai.com/v1",
+       "models": {
+        "llm.chat": "gpt-5-mini"
+       }
+      }
+     }
+    }
+   },
+   "uses: required"
+  ]
+ ]
+}

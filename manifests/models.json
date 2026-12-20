@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "description": "Model catalog: every file is pinned by repository, commit, path, size and sha256 (the Hugging Face LFS oid, or the sha256 of a small file whose git blob id was checked). The installer refuses anything else. Bump an entry only after checking the new pins.",
+  "models": [
+    {
+      "id": "siglip2-so400m-384",
+      "title": "SigLIP 2 So400m/16, 384 px (fp16)",
+      "provider": "onnx-siglip2",
+      "unlocks": ["embed.image", "embed.text"],
+      "base_model": "google/siglip2-so400m-patch16-384",
+      "repo": "onnx-community/siglip2-so400m-patch16-384-ONNX",
+      "revision": "29f74e673c298fd07482d8e20138179282001eb7",
+      "licence": "Apache-2.0 (base model); the ONNX export's card names no licence and is assumed to inherit it",
+      "homepage": "https://huggingface.co/onnx-community/siglip2-so400m-patch16-384-ONNX",
+      "device": "cuda",
+      "precision": "fp16",
+      "dim": 1152,
+      "image_size": 384,
+      "vram_mb": 2600,
+      "files": [
+        {"path": "onnx/vision_model_fp16.onnx", "role": "vision", "size": 857096382, "sha256": "7a8059233d8076973f8f754b8bf588674baa3ac4982bd605bd1f25986e85096a"},
+        {"path": "onnx/text_model_fp16.onnx", "role": "text", "size": 1416135143, "sha256": "6aed8a7f6fbfbbc1464e57ac7dc3582557bd9da8d7abe761163e2eaf7ad66994"},
+        {"path": "tokenizer.json", "role": "tokenizer", "size": 34363039, "sha256": "cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322"},
+        {"path": "tokenizer_config.json", "role": "tokenizer_config", "size": 47240, "sha256": "7c3a247599e741bceba1a3fe0285aea88d1044dc1fad2caa1e48cdd9fd25f630"},
+        {"path": "preprocessor_config.json", "role": "preprocessor", "size": 394, "sha256": "fb2817d3523ca3b666c859f15320c7138416bc38ffc515e2963f78c868c51c90"}
+      ]
+    },
+    {
+      "id": "siglip2-base-256",
+      "title": "SigLIP 2 Base/16, 256 px (CPU)",
+      "provider": "onnx-siglip2",
+      "unlocks": ["embed.image", "embed.text"],
+      "base_model": "google/siglip2-base-patch16-256",
+      "repo": "onnx-community/siglip2-base-patch16-256-ONNX",
+      "revision": "d1114256522a37ffa257a0a58017348ab0058db2",
+      "licence": "Apache-2.0 (base model); the ONNX export's card names no licence and is assumed to inherit it",
+      "homepage": "https://huggingface.co/onnx-community/siglip2-base-patch16-256-ONNX",
+      "device": "cpu",
+      "precision": "fp32-vision,int8-text",
+      "dim": 768,
+      "image_size": 256,
+      "vram_mb": 0,
+      "files": [
+        {"path": "onnx/vision_model.onnx", "role": "vision", "size": 371992072, "sha256": "f5cb16728a704703f05516ded628397e11dbca4de2eb5db04b0c0bcee988aa7a"},
+        {"path": "onnx/text_model_int8.onnx", "role": "text", "size": 283438275, "sha256": "6f59b39d880c413042314b79302b74d0dd93b273caf8fbfdb1eb2df61a7fefd4"},
+        {"path": "tokenizer.json", "role": "tokenizer", "size": 34363039, "sha256": "cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322"},
+        {"path": "tokenizer_config.json", "role": "tokenizer_config", "size": 47240, "sha256": "7c3a247599e741bceba1a3fe0285aea88d1044dc1fad2caa1e48cdd9fd25f630"},
+        {"path": "preprocessor_config.json", "role": "preprocessor", "size": 394, "sha256": "d14ba2ee3fd816f3de8abaddc31953565128eaf37c73ad4bed32101a98465aff"}
+      ]
+    },
+    {
+      "id": "yunet-2023mar",
+      "title": "YuNet face detector (2023-03)",
+      "provider": "yunet",
+      "unlocks": ["face.detect"],
+      "repo": "opencv/face_detection_yunet",
+      "revision": "3cc26e7f1014a5ee5d74a42acee58bafc9d0a310",
+      "licence": "MIT",
+      "homepage": "https://huggingface.co/opencv/face_detection_yunet",
+      "device": "cpu",
+      "vram_mb": 0,
+      "files": [
+        {"path": "face_detection_yunet_2023mar.onnx", "role": "detector", "size": 232589, "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"},
+        {"path": "LICENSE", "role": "licence", "size": 1085, "sha256": "c83b8120c50ccbd4c4f96edf53141bdd566ebb8f8e9227e415326aa1b1aba958"}
+      ]
+    },
+    {
+      "id": "sface-2021dec",
+      "title": "SFace face recogniser (2021-12), for \"same person\" later",
+      "provider": "yunet",
+      "unlocks": ["face.embed"],
+      "repo": "opencv/face_recognition_sface",
+      "revision": "3d7082438a6e4551e840c9b2bb60b71e8da4b524",
+      "licence": "Apache-2.0",
+      "homepage": "https://huggingface.co/opencv/face_recognition_sface",
+      "device": "cpu",
+      "vram_mb": 0,
+      "recommend": false,
+      "files": [
+        {"path": "face_recognition_sface_2021dec.onnx", "role": "recogniser", "size": 38696353, "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79"}
+      ]
+    },
+    {
+      "id": "ppocr-v5-server",
+      "title": "PP-OCRv5 text reader (server detector, for a GPU)",
+      "provider": "ppocr",
+      "unlocks": ["ocr.recognize"],
+      "repo": "monkt/paddleocr-onnx",
+      "revision": "7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65",
+      "licence": "Apache-2.0 (PaddleOCR's PP-OCR models; the ONNX conversion's card says apache-2.0)",
+      "homepage": "https://huggingface.co/monkt/paddleocr-onnx",
+      "device": "cuda",
+      "vram_mb": 900,
+      "limit_side": 1280,
+      "files": [
+        {"path": "detection/v5/det.onnx", "role": "detector", "size": 88030804, "sha256": "61824840edf6e74581898930b8091b1b2318f4b2705a2e8a40ad3de7ac480133"},
+        {"path": "detection/v5/config.json", "role": "config", "size": 587, "sha256": "1a7c7350f12df74b4bcf971a3dc20015053991a32777771d2320ca7369dec3fd"},
+        {"path": "languages/english/rec.onnx", "role": "recogniser", "size": 7830888, "sha256": "4e16deb22c4da6468bdca539b2cd3c8687825538b67109177c47d359ab994cd7"},
+        {"path": "languages/english/dict.txt", "role": "dict", "size": 1416, "sha256": "e025a66d31f327ba0c232e03f407ae8d105e1e709e7ccb3f408aa778c24e70d6"},
+        {"path": "languages/english/config.json", "role": "config", "size": 1038, "sha256": "c7decf6d184bd44ed5dca9a5e7e4bd208d0bd9747e6d9d284de9e0bee2d22f6a"}
+      ]
+    },
+    {
+      "id": "ppocr-mobile",
+      "title": "PP-OCR text reader (mobile detector, for the processor)",
+      "provider": "ppocr",
+      "unlocks": ["ocr.recognize"],
+      "repo": "monkt/paddleocr-onnx",
+      "revision": "7b02d0a30a07ba2b92ad1ff5a8941ae2c633de65",
+      "licence": "Apache-2.0 (PaddleOCR's PP-OCR models; the ONNX conversion's card says apache-2.0)",
+      "homepage": "https://huggingface.co/monkt/paddleocr-onnx",
+      "device": "cpu",
+      "vram_mb": 0,
+      "limit_side": 960,
+      "files": [
+        {"path": "detection/v3/det.onnx", "role": "detector", "size": 2429873, "sha256": "ee40e80071ba3a320d4efda75f3e22047a7d049e9bf7bcaaf9daea23fc21b935"},
+        {"path": "detection/v3/config.json", "role": "config", "size": 516, "sha256": "c6a0b87e6965411a9b878e29b592b3c696163c0584f464c846c2547e41e104dc"},
+        {"path": "languages/english/rec.onnx", "role": "recogniser", "size": 7830888, "sha256": "4e16deb22c4da6468bdca539b2cd3c8687825538b67109177c47d359ab994cd7"},
+        {"path": "languages/english/dict.txt", "role": "dict", "size": 1416, "sha256": "e025a66d31f327ba0c232e03f407ae8d105e1e709e7ccb3f408aa778c24e70d6"},
+        {"path": "languages/english/config.json", "role": "config", "size": 1038, "sha256": "c7decf6d184bd44ed5dca9a5e7e4bd208d0bd9747e6d9d284de9e0bee2d22f6a"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/consent.v1.json",
+ "title": "A consent: the admin's answer to one install request, bound to the manifest entry hash.",
+ "type": "object",
+ "required": [
+  "id",
+  "kind",
+  "entry_id",
+  "entry_sha256",
+  "decision",
+  "user_id",
+  "at"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "kind": {
+   "enum": [
+    "model",
+    "tool"
+   ]
+  },
+  "entry_id": {
+   "type": "string"
+  },
+  "entry_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "decision": {
+   "enum": [
+    "approved",
+    "declined",
+    "never"
+   ]
+  },
+  "user_id": {
+   "type": "string"
+  },
+  "at": {
+   "type": "integer"
+  },
+  "via": {
+   "const": "ui"
+  }
+ }
+}

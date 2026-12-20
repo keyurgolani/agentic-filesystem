@@ -1,0 +1,135 @@
+{
+ "valid": [
+  {
+   "revision": 2,
+   "model": {
+    "provider": "claude-code",
+    "model": "sonnet",
+    "tier": "normal"
+   },
+   "summary": {
+    "text": "Your W-2s and 1099s are filed by the tax year they belong to.",
+    "cites": [
+     "folder:n3"
+    ]
+   },
+   "folders": [
+    {
+     "node": "n3",
+     "text": "Taxes by tax year, not download month.",
+     "cites": [
+      "doc:44"
+     ]
+    }
+   ],
+   "assumed": [
+    "Screenshots of photos go with the photos"
+   ],
+   "couldnt_tell": [],
+   "left_in_place": [
+    "37 passport scans (sensitive)"
+   ]
+  },
+  {
+   "summary": {
+    "text": "Nothing to move.",
+    "cites": [
+     "folder:root"
+    ]
+   }
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "revision": 2,
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    },
+    "summary": {
+     "text": "Your W-2s and 1099s are filed by the tax year they belong to.",
+     "cites": []
+    },
+    "folders": [
+     {
+      "node": "n3",
+      "text": "Taxes by tax year, not download month.",
+      "cites": [
+       "doc:44"
+      ]
+     }
+    ],
+    "assumed": [
+     "Screenshots of photos go with the photos"
+    ],
+    "couldnt_tell": [],
+    "left_in_place": [
+     "37 passport scans (sensitive)"
+    ]
+   },
+   "at least 1"
+  ],
+  [
+   {
+    "revision": 2,
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    },
+    "summary": {
+     "text": "Your W-2s and 1099s are filed by the tax year they belong to.",
+     "cites": [
+      "folder:n3"
+     ]
+    },
+    "folders": [
+     {
+      "node": "n3",
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "cites": [
+       "doc:44"
+      ]
+     }
+    ],
+    "assumed": [
+     "Screenshots of photos go with the photos"
+    ],
+    "couldnt_tell": [],
+    "left_in_place": [
+     "37 passport scans (sensitive)"
+    ]
+   },
+   "too long"
+  ],
+  [
+   {
+    "revision": 2,
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    },
+    "folders": [
+     {
+      "node": "n3",
+      "text": "Taxes by tax year, not download month.",
+      "cites": [
+       "doc:44"
+      ]
+     }
+    ],
+    "assumed": [
+     "Screenshots of photos go with the photos"
+    ],
+    "couldnt_tell": [],
+    "left_in_place": [
+     "37 passport scans (sensitive)"
+    ]
+   },
+   "required"
+  ]
+ ]
+}

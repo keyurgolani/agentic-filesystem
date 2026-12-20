@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "description": "Trusted tool sources: one exact URL per platform, pinned by sha256 and size. The installer refuses a mismatch, a size over size x 1.01, a redirect off the allowed hosts, and any URL that is not here.",
+  "allowed_hosts": [
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+    "huggingface.co",
+    "cdn-lfs.hf.co",
+    "cdn.hf.co",
+    "xethub.hf.co",
+    "download.geonames.org"
+  ],
+  "tools": [
+    {
+      "id": "ffmpeg",
+      "title": "FFmpeg 8.1.3 (LGPL build)",
+      "version": "8.1.3-27-g8dca1586f4",
+      "unlocks": [
+        "video.probe",
+        "video.keyframes",
+        "audio.extract"
+      ],
+      "licence": "LGPL-2.1-or-later",
+      "homepage": "https://github.com/FFmpeg-Builds/FFmpeg-Builds",
+      "signature": "none published; defences: the pinned sha256, the GitHub asset digest (matched checksums.sha256 on 2026-11-21) and HTTPS",
+      "probe": {
+        "bin": "ffprobe",
+        "args": [
+          "-version"
+        ],
+        "version_re": "ffprobe version (\\S+)"
+      },
+      "platforms": {
+        "linux-amd64": {
+          "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/ffmpeg-n8.1.3-27-g8dca1586f4-linux64-lgpl-8.1.tar.xz",
+          "size": 135188284,
+          "sha256": "a64f3171e6ad1f7d358d28890a907ee478c331d1177ec696a93418f79ac3f1f3",
+          "checksums_url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/checksums.sha256"
+        },
+        "linux-arm64": {
+          "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/ffmpeg-n8.1.3-27-g8dca1586f4-linuxarm64-lgpl-8.1.tar.xz",
+          "size": 115803692,
+          "sha256": "2ea30086a637e3f0ad0f49a1b38db34121422b85e93cc82df2e01d9ee5200809",
+          "checksums_url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/checksums.sha256"
+        }
+      },
+      "install": {
+        "type": "tar.xz",
+        "strip": 1,
+        "bins": [
+          "bin/ffmpeg",
+          "bin/ffprobe"
+        ]
+      }
+    },
+    {
+      "id": "geonames-cities1000",
+      "title": "Place names offline (GeoNames cities over 1,000 people)",
+      "version": "2026-11-22",
+      "unlocks": [
+        "geo.reverse"
+      ],
+      "licence": "CC-BY-4.0 (GeoNames, www.geonames.org)",
+      "homepage": "https://www.geonames.org/export/",
+      "signature": "none published; defences: the pinned sha256 and size, and HTTPS from the GeoNames download host",
+      "data": true,
+      "note": "GeoNames republishes cities1000.zip every day and publishes no checksum or signature. The pin is the copy of 2026-11-22 (Last-Modified 03:41:49 GMT): a verified copy of it in AFS_DOWNLOAD_CACHE installs without the network. A fresh download that differs (republished: daily) is never installed on its own: the installer keeps it by its sha256 and the app asks the admin to approve that exact file (size, date, checksum); the approval is bound to that checksum and recorded in the receipt (trust on first use, by the admin).",
+      "republished": "daily",
+      "platforms": {
+        "linux-amd64": {
+          "url": "https://download.geonames.org/export/dump/cities1000.zip",
+          "size": 11101957,
+          "sha256": "1d4077f4e250a64fb6a287d98cf59a8f1a132fd14cc06655b38d6e717a07c90d"
+        },
+        "linux-arm64": {
+          "url": "https://download.geonames.org/export/dump/cities1000.zip",
+          "size": 11101957,
+          "sha256": "1d4077f4e250a64fb6a287d98cf59a8f1a132fd14cc06655b38d6e717a07c90d"
+        }
+      },
+      "install": {
+        "type": "zip",
+        "files": [
+          "cities1000.txt"
+        ]
+      }
+    }
+  ],
+  "allowed_hosts_note": "A host also allows its subdomains (us.aws.cdn.hf.co is where huggingface.co redirects LFS files, checked 2026-11-21). Every file is verified by its pinned sha256 whatever host served it."
+}

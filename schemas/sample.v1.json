@@ -1,0 +1,179 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/sample.v1.json",
+ "title": "A sample batch: the items an agent is given to look at for one purpose (afs sample; CLAUDE-ENGINE.md §3).",
+ "description": "Stratified over the sampling frame (clusters, owner folders, years) of one organization. Names-level: ids, names, folders, dates and local labels, never content. Sensitive, protected and Local only items are never members; they are counted in left_out. Items are referred to by their number in the batch (b…#n, @n for the last batch) or their id (#id), never by a typed path.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "org",
+  "purpose",
+  "items",
+  "created_at"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^b[0-9a-f]{10}$"
+  },
+  "org": {
+   "type": "string",
+   "pattern": "^o[0-9a-f]{12}$"
+  },
+  "purpose": {
+   "enum": [
+    "profile",
+    "label",
+    "review",
+    "audit"
+   ]
+  },
+  "family": {
+   "enum": [
+    "image",
+    "document",
+    "media",
+    "code",
+    "archive",
+    "software",
+    "data",
+    "other",
+    null
+   ]
+  },
+  "cluster": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 40
+  },
+  "task": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "pattern": "^t[0-9a-f]{12}$"
+  },
+  "frame_items": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "items in the organization's sampling frame"
+  },
+  "created_at": {
+   "type": "integer"
+  },
+  "items": {
+   "type": "array",
+   "maxItems": 3000,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "n",
+     "id",
+     "family",
+     "name"
+    ],
+    "properties": {
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "id": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "the worker's item id (#id): stable across batches"
+     },
+     "family": {
+      "enum": [
+       "image",
+       "document",
+       "media",
+       "code",
+       "archive",
+       "software",
+       "data",
+       "other"
+      ]
+     },
+     "folder": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "the folder, relative to the organization's folder it is in"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "size": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "date": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"
+     },
+     "stratum": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "cluster": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 40
+     },
+     "label": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 80,
+      "description": "what local models guessed"
+     },
+     "unit": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "type": "string",
+        "maxLength": 40
+       },
+       "label": {
+        "type": "string",
+        "maxLength": 120
+       }
+      }
+     }
+    }
+   }
+  },
+  "left_out": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "protected": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "sensitive": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "local_only": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  }
+ }
+}

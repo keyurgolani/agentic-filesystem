@@ -1,0 +1,216 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/action.v1.json",
+ "title": "A user action on a thread (a discriminated union on type; the phase 1 set).",
+ "oneOf": [
+  {
+   "type": "object",
+   "required": [
+    "type"
+   ],
+   "properties": {
+    "type": {
+     "const": "chat"
+    }
+   }
+  },
+  {
+   "type": "object",
+   "required": [
+    "type",
+    "sources",
+    "dest"
+   ],
+   "properties": {
+    "type": {
+     "const": "move"
+    },
+    "sources": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "pattern": "^/",
+      "maxLength": 4096
+     }
+    },
+    "dest": {
+     "type": "string",
+     "pattern": "^/",
+     "maxLength": 4096
+    }
+   }
+  },
+  {
+   "type": "object",
+   "required": [
+    "type",
+    "sources",
+    "dest"
+   ],
+   "properties": {
+    "type": {
+     "const": "copy"
+    },
+    "sources": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "pattern": "^/",
+      "maxLength": 4096
+     }
+    },
+    "dest": {
+     "type": "string",
+     "pattern": "^/",
+     "maxLength": 4096
+    }
+   }
+  },
+  {
+   "type": "object",
+   "required": [
+    "type",
+    "source",
+    "newName"
+   ],
+   "properties": {
+    "type": {
+     "const": "rename"
+    },
+    "source": {
+     "type": "string",
+     "pattern": "^/",
+     "maxLength": 4096
+    },
+    "newName": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 255
+    }
+   }
+  },
+  {
+   "type": "object",
+   "required": [
+    "type",
+    "parent",
+    "name"
+   ],
+   "properties": {
+    "type": {
+     "const": "mkdir"
+    },
+    "parent": {
+     "type": "string",
+     "pattern": "^/",
+     "maxLength": 4096
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 255
+    }
+   }
+  },
+  {
+   "type": "object",
+   "required": [
+    "type",
+    "sources"
+   ],
+   "properties": {
+    "type": {
+     "const": "trash"
+    },
+    "sources": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "pattern": "^/",
+      "maxLength": 4096
+     }
+    }
+   }
+  },
+  {
+   "type": "object",
+   "required": [
+    "type",
+    "folder"
+   ],
+   "properties": {
+    "type": {
+     "const": "organize"
+    },
+    "folder": {
+     "type": "string",
+     "pattern": "^/",
+     "maxLength": 4096
+    }
+   }
+  },
+  {
+   "type": "object",
+   "required": [
+    "type",
+    "mode",
+    "paths"
+   ],
+   "properties": {
+    "type": {
+     "const": "summarize"
+    },
+    "mode": {
+     "enum": [
+      "selected",
+      "files",
+      "folders"
+     ]
+    },
+    "paths": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "pattern": "^/",
+      "maxLength": 4096
+     }
+    },
+    "recursive": {
+     "type": "boolean"
+    }
+   }
+  },
+  {
+   "type": "object",
+   "required": [
+    "type",
+    "plan",
+    "folder"
+   ],
+   "properties": {
+    "type": {
+     "const": "apply_plan"
+    },
+    "plan": {
+     "type": "string",
+     "pattern": "^p[0-9a-f]{6}([0-9a-f]{6})?$"
+    },
+    "organizer": {
+     "type": "string"
+    },
+    "folder": {
+     "type": "string",
+     "pattern": "^/",
+     "maxLength": 4096
+    },
+    "counts": {
+     "type": "object"
+    }
+   }
+  }
+ ]
+}

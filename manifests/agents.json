@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "description": "The agent tools the background agent can run (docs/agent.md, 'Choosing the background agent'). Shared by the host scan (applier/afs_apply/hostscan.py: detection, existence-only checks of config paths), the server (Settings -> Claude -> Background agent) and the runner (runner/lib/providers). Text here is the app's own, shown in Settings.",
+  "default": "claude-code",
+  "search_dirs": ["~/.local/bin", "~/.npm-global/bin", "~/.nvm/versions/node/*/bin", "~/.bun/bin", "~/.opencode/bin", "/usr/local/bin", "/usr/bin", "/opt/homebrew/bin", "/snap/bin"],
+  "agents": {
+    "claude-code": {
+      "title": "Claude Code",
+      "vendor": "Anthropic",
+      "binaries": ["claude"],
+      "version_args": ["--version"],
+      "config_paths": ["~/.claude", "~/.claude.json"],
+      "login_markers": ["~/.claude/.credentials.json"],
+      "status": { "args": ["auth", "status", "--json"], "parse": "claude-json" },
+      "headless": true,
+      "adapter": true,
+      "headless_how": "claude -p --output-format stream-json (resume with --resume <session id>)",
+      "image": { "how": "apt", "source": "Anthropic's signed apt repository", "build_arg": "CLAUDE_CODE_VERSION", "version": "2.1.323" },
+      "capabilities": {
+        "tools": ["bash_afs", "read", "grep", "glob", "skill"], "vision": true, "structured_output": true, "model_tiers": true, "cost": "usd", "tokens": true, "resume": true,
+        "stream": true, "skills": "native", "instructions": "CLAUDE.md, skills and hooks (native)",
+        "limits": { "usd_per_run": "native", "turns": "native", "timeout": "runner" },
+        "permissions": "--tools / --allowedTools / --disallowedTools, permission mode dontAsk, the guard hook (PreToolUse)"
+      },
+      "tiers": { "easy": "haiku", "normal": "sonnet", "hard": "opus" },
+      "prices": { "note": "USD per million tokens (API list prices the cost estimate uses; on a subscription the amounts are API-equivalent). Update them here when they change.", "easy": { "in": 0.10, "out": 0.50, "cache_read": 0.01, "cache_write": 0.125 }, "normal": { "in": 2.0, "out": 10.0, "cache_read": 0.10, "cache_write": 2.5 }, "hard": { "in": 4.0, "out": 20.0, "cache_read": 0.20, "cache_write": 5.0 } },
+      "credentials": [
+        { "kind": "env", "env": "AFS_RUNNER_CLAUDE_OAUTH_TOKEN", "child_env": "CLAUDE_CODE_OAUTH_TOKEN", "label": "A token from `claude setup-token` (your Pro/Max/Team plan), in the deployment's .env" },
+        { "kind": "env", "env": "AFS_RUNNER_ANTHROPIC_API_KEY", "child_env": "ANTHROPIC_API_KEY", "label": "A Console API key in the deployment's .env (recommended for anything published)" },
+        { "kind": "key", "field": "api_key", "child_env": "ANTHROPIC_API_KEY", "label": "A Console API key typed into Settings (kept in the app's secrets folder)" }
+      ],
+      "notice": "Check that \"Help improve Claude\" is off on the account the background agent uses, or use an API key.",
+      "docs": ["https://code.claude.com/docs/en/headless", "https://code.claude.com/docs/en/cli-reference", "https://code.claude.com/docs/en/authentication"]
+    },
+    "codex": {
+      "title": "Codex CLI",
+      "vendor": "OpenAI",
+      "binaries": ["codex"],
+      "version_args": ["--version"],
+      "config_paths": ["~/.codex"],
+      "login_markers": ["~/.codex/auth.json"],
+      "status": { "args": ["login", "status"], "parse": "codex-login" },
+      "headless": true,
+      "adapter": true,
+      "headless_how": "codex exec --json (resume with codex exec resume <session id>)",
+      "image": { "how": "npm", "package": "@openai/codex", "build_arg": "CODEX_VERSION", "version": "0.130.0" },
+      "capabilities": {
+        "tools": ["bash_afs"], "vision": true, "structured_output": true, "model_tiers": true, "cost": "tokens", "tokens": true, "resume": true,
+        "stream": true, "skills": "inlined", "instructions": "AGENTS.md (native); the afs skills are inlined into the prompt",
+        "limits": { "usd_per_run": "none", "turns": "runner", "timeout": "runner" },
+        "permissions": "approval policy never; the guard as a managed PreToolUse hook and the admin's commands forbidden (the image's /etc/codex/requirements.toml); execution-policy rules allow the afs commands; web search, MCP, apps, plugins, browser and sub-agents off. One gap: Codex's hooks don't cover its image tool, so the protected-path rule doesn't apply to an image Codex opens. The container is the sandbox: Codex's own Linux sandbox needs user namespaces a hardened container does not grant."
+      },
+      "tiers": { "easy": "gpt-5.4-mini", "normal": "gpt-5.5", "hard": "gpt-5.5@xhigh" },
+      "credentials": [
+        { "kind": "key", "field": "api_key", "child_env": "CODEX_API_KEY", "label": "An OpenAI API key typed into Settings (recommended for automation)" },
+        { "kind": "env", "env": "AFS_RUNNER_CODEX_API_KEY", "child_env": "CODEX_API_KEY", "label": "An OpenAI API key in the deployment's .env" },
+        { "kind": "login", "files": ["auth.json"], "mount": "/run/agent-logins/codex", "label": "Your ChatGPT sign-in: mount ~/.codex read-only (the runner copies auth.json into its own folder)", "warning": "This gives the background agent your ChatGPT sign-in. The copy and your own login share one refresh token, so after one of them refreshes, the other may have to sign in again. A sign-in made for the runner (docs/agent.md) avoids that." }
+      ],
+      "docs": ["https://developers.openai.com/codex/noninteractive", "https://developers.openai.com/codex/config-reference", "https://developers.openai.com/codex/hooks", "https://developers.openai.com/codex/rules"]
+    },
+    "opencode": {
+      "title": "OpenCode",
+      "vendor": "SST / Anomaly",
+      "binaries": ["opencode"],
+      "version_args": ["--version"],
+      "config_paths": ["~/.config/opencode", "~/.local/share/opencode"],
+      "login_markers": ["~/.local/share/opencode/auth.json"],
+      "status": { "args": ["auth", "list"], "parse": "opencode-auth" },
+      "headless": true,
+      "adapter": true,
+      "headless_how": "opencode run --format json (resume with --session <id>)",
+      "image": { "how": "npm", "package": "opencode-ai", "build_arg": "OPENCODE_VERSION", "version": "1.18.3" },
+      "capabilities": {
+        "tools": ["bash_afs", "read", "grep", "glob", "skill"], "vision": true, "structured_output": false, "model_tiers": true, "cost": "usd", "tokens": true, "resume": true,
+        "stream": true, "skills": "native", "instructions": "AGENTS.md and the .claude/skills folder (native)",
+        "limits": { "usd_per_run": "runner", "turns": "runner", "timeout": "runner" },
+        "permissions": "the permission map (bash: only the afs commands; edit, webfetch, websearch, task denied; reads limited to the volumes and the repo) and a tool.execute.before plugin = the guard"
+      },
+      "tiers": { "easy": "", "normal": "", "hard": "" },
+      "tier_note": "OpenCode works with many providers: name the models in agent.runner.models (for example opencode:normal=anthropic/claude-sonnet-5-5). Empty = OpenCode's own default for the provider you signed in to.",
+      "credentials": [
+        { "kind": "key", "field": "api_key", "provider_field": "provider", "child_env": "OPENCODE_AUTH_CONTENT", "label": "A provider API key typed into Settings, with the provider's OpenCode id (anthropic, openai, openrouter, google, ...)" },
+        { "kind": "login", "files": ["auth.json"], "mount": "/run/agent-logins/opencode", "label": "Your OpenCode sign-ins: mount ~/.local/share/opencode read-only (the runner passes auth.json to OpenCode in memory)", "warning": "This gives the background agent every provider login OpenCode holds on the host. OAuth logins (for example a ChatGPT plan) share their refresh token with your own OpenCode." }
+      ],
+      "docs": ["https://opencode.ai/docs/cli/", "https://opencode.ai/v1/docs/permissions.md", "https://opencode.ai/v1/docs/skills.md"]
+    },
+    "gemini-cli": {
+      "title": "Gemini CLI",
+      "vendor": "Google",
+      "binaries": ["gemini"],
+      "version_args": ["--version"],
+      "config_paths": ["~/.gemini"],
+      "login_markers": ["~/.gemini/oauth_creds.json"],
+      "headless": true,
+      "adapter": true,
+      "headless_how": "gemini -p --output-format stream-json (sessions with --session-id, resume with --resume <id>)",
+      "image": { "how": "npm", "package": "@google/gemini-cli", "build_arg": "GEMINI_CLI_VERSION", "version": "0.42.0" },
+      "capabilities": {
+        "tools": ["bash_afs", "read", "grep", "glob"], "vision": true, "structured_output": false, "model_tiers": true, "cost": "tokens", "tokens": true, "resume": true,
+        "stream": true, "skills": "inlined", "instructions": "AGENTS.md (as its context file); the afs skills are inlined into the prompt",
+        "limits": { "usd_per_run": "none", "turns": "native", "timeout": "runner" },
+        "permissions": "policy engine (deny every tool but the read tools and the afs commands; ask_user is a deny headless), a BeforeTool hook = the guard, system settings the agent can't change"
+      },
+      "tiers": { "easy": "flash", "normal": "auto", "hard": "pro" },
+      "credentials": [
+        { "kind": "key", "field": "api_key", "child_env": "GEMINI_API_KEY", "label": "A Gemini API key from Google AI Studio typed into Settings" },
+        { "kind": "env", "env": "AFS_RUNNER_GEMINI_API_KEY", "child_env": "GEMINI_API_KEY", "label": "A Gemini API key in the deployment's .env" },
+        { "kind": "login", "files": ["oauth_creds.json", "google_accounts.json"], "mount": "/run/agent-logins/gemini-cli", "label": "Your Google sign-in: mount ~/.gemini read-only (the runner copies the sign-in files into its own folder)", "warning": "This gives the background agent your Google sign-in. Since 18 June 2026 Google serves free-tier and Google One accounts through the Antigravity CLI instead, so a personal sign-in may stop working in Gemini CLI: an API key is the dependable choice." }
+      ],
+      "docs": ["https://geminicli.com/docs/cli/headless", "https://geminicli.com/docs/reference/policy-engine", "https://geminicli.com/docs/reference/configuration", "https://geminicli.com/docs/get-started/authentication"]
+    },
+    "antigravity": {
+      "title": "Antigravity",
+      "vendor": "Google",
+      "binaries": ["antigravity"],
+      "version_args": ["--version"],
+      "config_paths": ["~/.antigravity", "~/.config/Antigravity", "~/.gemini/antigravity"],
+      "headless": false,
+      "adapter": false,
+      "reason": "Antigravity is an IDE (an Electron editor). Its `antigravity chat` command opens the chat in an editor window and prints nothing back, so it can't answer requests in the background. Google's separate Antigravity CLI (`agy`) has a headless mode; see that entry.",
+      "capabilities": { "vision": true, "structured_output": false, "model_tiers": true, "cost": "none", "tokens": false, "resume": false, "stream": false, "skills": "none", "instructions": "", "limits": {}, "permissions": "" },
+      "docs": ["https://antigravity.google/docs/features/"]
+    },
+    "antigravity-cli": {
+      "title": "Antigravity CLI (agy)",
+      "vendor": "Google",
+      "binaries": ["agy"],
+      "version_args": ["--version"],
+      "config_paths": ["~/.gemini/antigravity-cli"],
+      "headless": true,
+      "adapter": false,
+      "reason": "`agy -p --output-format stream-json` is a documented headless mode, but there is no adapter yet: it signs in only with credentials cached by an interactive session (no API key), its installer is a script rather than a pinned package, and its piped output has known problems. Detected here so you can see it; it can't be chosen.",
+      "capabilities": { "vision": false, "structured_output": true, "model_tiers": true, "cost": "tokens", "tokens": true, "resume": true, "stream": true, "skills": "native", "instructions": "", "limits": {}, "permissions": "permissions.allow rules; approvals that can't be granted headless are denied" },
+      "docs": ["https://antigravity.google/docs/cli/headless/", "https://antigravity.google/docs/getting-started?tab=cli"]
+    }
+  }
+}

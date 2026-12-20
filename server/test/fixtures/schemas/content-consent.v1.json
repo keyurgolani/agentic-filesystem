@@ -1,0 +1,79 @@
+{
+ "valid": [
+  {
+   "scope": {
+    "kind": "organization",
+    "id": "o0123456789ab"
+   },
+   "level": "samples",
+   "rev": 2,
+   "by": "admin",
+   "at": 1,
+   "via": "ui"
+  },
+  {
+   "scope": {
+    "kind": "place",
+    "id": "/srv/media/adult"
+   },
+   "level": "local_only",
+   "via": "policy",
+   "why": "an adult place"
+  },
+  {
+   "scope": {
+    "kind": "default",
+    "id": "*"
+   },
+   "level": "names"
+  },
+  {
+   "scope": {
+    "kind": "organization",
+    "id": "o0123456789ab"
+   },
+   "level": "deep",
+   "deep_confirmed": true
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "scope": {
+     "kind": "organization",
+     "id": "o0123456789ab"
+    },
+    "level": "everything",
+    "rev": 2,
+    "by": "admin",
+    "at": 1,
+    "via": "ui"
+   },
+   "one of"
+  ],
+  [
+   {
+    "scope": {
+     "kind": "user",
+     "id": "o0123456789ab"
+    },
+    "level": "samples",
+    "rev": 2,
+    "by": "admin",
+    "at": 1,
+    "via": "ui"
+   },
+   "one of"
+  ],
+  [
+   {
+    "level": "samples",
+    "rev": 2,
+    "by": "admin",
+    "at": 1,
+    "via": "ui"
+   },
+   "required"
+  ]
+ ]
+}

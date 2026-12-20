@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(afs show *)", "Bash(afs pending)", "Bash(afs plan *)", "Bash(afs status *)", "Bash(afs reply *)",
+      "Bash(afs lease *)", "Bash(afs annotate *)", "Bash(afs annotations *)", "Bash(afs ask *)",
+      "Bash(afs questions *)", "Bash(afs propose *)", "Bash(afs send-to *)", "Bash(afs organize *)", "Bash(afs summarize *)",
+      "Bash(afs tools scan)", "Bash(afs tools list)", "Bash(afs tools recommend *)", "Bash(afs doctor *)", "Bash(afs doctor)",
+      "Bash(afs capabilities *)", "Bash(afs capabilities)", "Bash(afs volumes *)", "Bash(afs volumes)", "Bash(afs runner)", "Bash(afs runner status)",
+      "Bash(afs events *)", "Bash(afs attrs *)", "Bash(afs org consent *)", "Bash(afs chat consent *)",
+      "Bash(afs-apply * --dry-run)", "Bash(afs-apply status *)",
+      "Bash(afs integrations scan*)", "Bash(afs integrations list*)", "Bash(afs agents scan*)", "Bash(afs agents list*)"
+    ],
+    "ask": [
+      "Bash(afs-apply *)", "Bash(afs tools install *)", "Bash(afs unannotate *)", "Bash(afs reindex *)",
+      "Bash(afs lease takeover *)", "Bash(afs runner pause*)"
+    ],
+    "deny": [
+      "Read(**/.env)", "Read(**/.env.local)", "Read(**/data/server/secrets/**)", "Read(**/*.token)",
+      "Read(~/.claude/.credentials.json)", "Bash(printenv*)", "Bash(env)", "Bash(rm -rf *)",
+      "Bash(afs integrations import-key*)", "Bash(afs set-password*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob",
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/afs-guard.py\"" }]
+      }
+    ]
+  }
+}

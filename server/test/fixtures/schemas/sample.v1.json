@@ -1,0 +1,85 @@
+{
+ "valid": [
+  {
+   "id": "b0123456789",
+   "org": "o0123456789ab",
+   "purpose": "profile",
+   "family": "document",
+   "cluster": null,
+   "task": "t0123456789ab",
+   "frame_items": 412,
+   "created_at": 1,
+   "items": [
+    {
+     "n": 1,
+     "id": 17,
+     "family": "document",
+     "folder": "Taxes/2023",
+     "name": "W2_2023.pdf",
+     "size": 41234,
+     "date": "2024-01",
+     "stratum": "document:Taxes/2023",
+     "cluster": null,
+     "label": null,
+     "unit": null
+    },
+    {
+     "n": 2,
+     "id": 88,
+     "family": "code",
+     "folder": "old-laptop/projects",
+     "name": "budget-app",
+     "unit": {
+      "type": "git",
+      "label": "budget-app (git)"
+     }
+    }
+   ],
+   "left_out": {
+    "protected": 1,
+    "sensitive": 37,
+    "local_only": 0
+   }
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "id": "b01",
+    "org": "o0123456789ab",
+    "purpose": "profile",
+    "items": [],
+    "created_at": 1
+   },
+   "does not match"
+  ],
+  [
+   {
+    "id": "b0123456789",
+    "org": "o0123456789ab",
+    "purpose": "profile",
+    "items": [
+     {
+      "n": 1,
+      "id": 2,
+      "family": "document",
+      "name": "a.pdf",
+      "path": "/srv/media/a.pdf"
+     }
+    ],
+    "created_at": 1
+   },
+   "unknown field"
+  ],
+  [
+   {
+    "id": "b0123456789",
+    "org": "o0123456789ab",
+    "purpose": "everything",
+    "items": [],
+    "created_at": 1
+   },
+   "one of"
+  ]
+ ]
+}

@@ -1,0 +1,22 @@
+# NVIDIA GPU overlay: the worker's gpu target (onnxruntime-gpu with the CUDA 13 and cuDNN wheels) and a
+# GPU reservation. Needs the NVIDIA container toolkit on the host (docker info lists the nvidia runtime).
+#   COMPOSE_FILE=compose.yaml:compose.gpu-nvidia.yaml   (in .env), or docker compose -f ... -f ...
+# Models over the GPU's memory are not loaded: the photo model needs about 2.6 GB (manifests/models.json
+# vram_mb) and waits while a large Ollama model is loaded (photos.vlm_busy_gb).
+services:
+  worker:
+    build:
+      target: gpu
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+  installer:
+    build:
+      target: gpu
+  installer-service:
+    build:
+      target: gpu

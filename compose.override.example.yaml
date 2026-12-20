@@ -1,0 +1,51 @@
+# Copy to compose.override.yaml (git-ignored) and adapt. docker compose merges it with compose.yaml.
+services:
+  # The applier container needs each writable volume read-write at /host<path>, exactly the ones in
+  # AFS_WRITABLE_VOLUMES (here: /srv/media). Nothing else is mounted writable anywhere.
+  applier:
+    volumes:
+      - type: bind
+        source: /srv/media
+        target: /host/srv/media
+
+  # Optional: a folder of already verified downloads (AFS_DOWNLOAD_CACHE) for the installer.
+  # installer:
+  #   volumes:
+  #     - ${AFS_DATA:-./data}/worker/worker.token:/data/worker/worker.token:ro
+  #     - ${AFS_DATA:-./data}/models:/data/models
+  #     - ${AFS_DATA:-./data}/tools:/data/tools
+  #     - /srv/afs-cache:/cache:ro
+
+  # Docker Desktop (macOS, Windows) can't mount the whole host: replace the / mount of web, worker and agent
+  # with the folders you want, each read-only at /host<path>, and set AFS_VOLUME_MODE=folders and AFS_VOLUMES
+  # to the same paths (here /Users/me/Pictures; on Windows a path such as /c/Users/me/Pictures). `!override`
+  # needs Docker Compose 2.24 or later. Keep every other mount of the service in its list. The applier block at
+  # the top stays as it is (with your folder as the source).
+  # web:
+  #   volumes: !override
+  #     - type: bind
+  #       source: /Users/me/Pictures
+  #       target: /host/Users/me/Pictures
+  #       read_only: true
+  #     - ${AFS_DATA:-./data}/server:/data/server
+  # worker:
+  #   volumes: !override
+  #     - type: bind
+  #       source: /Users/me/Pictures
+  #       target: /host/Users/me/Pictures
+  #       read_only: true
+  #     - ${AFS_DATA:-./data}/worker:/data/worker
+  #     - ${AFS_DATA:-./data}/models:/data/models:ro
+  #     - ${AFS_DATA:-./data}/tools:/data/tools:ro
+
+  # Optional: the background agent with your own sign-in of Codex, OpenCode or Gemini CLI (docs/agent.md, "Choosing the
+  # background agent"). Mount that tool's login folder READ-ONLY under /run/agent-logins/<tool>; the runner copies the
+  # sign-in files into its own folder (data/runner/<tool>) and never writes the mount. This gives the container that
+  # sign-in: prefer a key in Settings, or a sign-in made for the runner (`docker compose run --rm -e CODEX_HOME=/data/runner/codex agent codex login
+  # --device-auth`). Mount only the tool you chose.
+  # agent:
+  #   volumes:
+  #     - ${AFS_DATA:-./data}/runner:/data/runner
+  #     - ~/.codex:/run/agent-logins/codex:ro                    # Codex: auth.json
+  #     - ~/.local/share/opencode:/run/agent-logins/opencode:ro   # OpenCode: auth.json (passed to OpenCode in memory)
+  #     - ~/.gemini:/run/agent-logins/gemini-cli:ro               # Gemini CLI: oauth_creds.json, google_accounts.json

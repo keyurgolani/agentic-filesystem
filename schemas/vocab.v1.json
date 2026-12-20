@@ -1,0 +1,76 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/vocab.v1.json",
+ "title": "A facet vocabulary: document types, subjects, domains and the library's own terms (CLAUDE-ENGINE.md §2c).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "scope",
+  "facet",
+  "terms"
+ ],
+ "properties": {
+  "scope": {
+   "oneOf": [
+    {
+     "const": "global"
+    },
+    {
+     "type": "string",
+     "pattern": "^o[0-9a-f]{12}$"
+    }
+   ]
+  },
+  "facet": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_]{0,40}(\\.[a-z0-9_]{1,40})?$"
+  },
+  "rev": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "terms": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 500,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "term",
+     "description"
+    ],
+    "properties": {
+     "term": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,40}(\\.[a-z0-9_]{1,40}){0,2}$"
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 60
+     },
+     "description": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 300
+     },
+     "aliases": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+       "type": "string",
+       "maxLength": 80
+      }
+     },
+     "parent": {
+      "type": "string",
+      "maxLength": 81
+     },
+     "retired": {
+      "type": "boolean"
+     }
+    }
+   }
+  }
+ }
+}

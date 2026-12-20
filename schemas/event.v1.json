@@ -1,0 +1,57 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/event.v1.json",
+ "title": "An event on the bus (SSE id = id; GET /api/v1/events/log).",
+ "type": "object",
+ "required": [
+  "id",
+  "ts",
+  "type",
+  "v"
+ ],
+ "properties": {
+  "id": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "ts": {
+   "type": "integer"
+  },
+  "type": {
+   "type": "string",
+   "pattern": "^[a-z_]+(\\.[a-z_]+)+$"
+  },
+  "v": {
+   "const": 1
+  },
+  "subject": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "actor": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "user",
+      "agent",
+      "worker",
+      "applier",
+      "system"
+     ]
+    },
+    "id": {
+     "type": "string"
+    }
+   }
+  },
+  "data": {}
+ }
+}

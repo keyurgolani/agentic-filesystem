@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""afs-apply: apply an approved Agentic Filesystem plan on the host (Python 3, stdlib only).
+The only part of the app that changes files: rename only; never copies, overwrites or deletes.
+Also installed as bin/apply-plan in deployment folders (the phase 1 name). See afs_apply/cli.py.
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), '..'))
+
+from afs_apply import cli as _cli  # noqa: E402
+from afs_apply.ops import rename_noreplace  # noqa: E402,F401
+from afs_apply.plan import Refused  # noqa: E402,F401
+from afs_apply.config import Config  # noqa: E402
+from afs_apply.validate import check  # noqa: E402
+
+
+def _rename(src, dst):
+    # Looked up at call time, so tests can replace rename_noreplace on this module.
+    return globals()['rename_noreplace'](src, dst)
+
+
+def load_plan(plan_id):
+    return _cli.load_plan(plan_id)
+
+
+def check_plan(plan):
+    check(plan, Config().policy)
+
+
+def apply(plan, dry_run=False, out=sys.stdout):
+    """(counts, problems, refresh folders, journal folder), as phase 1's apply-plan returned."""
+    r = _cli.apply_plan(plan, dry_run=dry_run, out=out, rename=_rename)
+    return r.counts, r.problems, sorted(r.refresh), r.log_dir
+
+
+def main(argv=None):
+    return _cli.main(argv, rename=_rename)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

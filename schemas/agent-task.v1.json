@@ -1,0 +1,284 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/agent-task.v1.json",
+ "title": "A row of an organization's agent work queue (claude-task.v1 in the design; agent-neutral).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "org",
+  "kind",
+  "state",
+  "output"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^t[0-9a-f]{12}$"
+  },
+  "org": {
+   "type": "string",
+   "pattern": "^o[0-9a-f]{12}$"
+  },
+  "kind": {
+   "enum": [
+    "profile",
+    "structure",
+    "label",
+    "review",
+    "audit",
+    "narrative",
+    "revise"
+   ]
+  },
+  "title": {
+   "type": "string",
+   "maxLength": 160,
+   "description": "what the task is, in plain words (\"Build the library profile\")"
+  },
+  "depth": {
+   "enum": [
+    "quick",
+    "thorough",
+    "deep"
+   ],
+   "description": "how much the organization asked the agent to read (CLAUDE-ENGINE.md §5.2): quick, thorough (the default) or deep"
+  },
+  "position": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "its place in the organization's queue"
+  },
+  "state": {
+   "enum": [
+    "pending",
+    "offered",
+    "claimed",
+    "done",
+    "failed",
+    "paused",
+    "cancelled"
+   ],
+   "description": "refusals, timeouts and budget stops leave the task pending; partial results are kept"
+  },
+  "waiting": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 200,
+   "description": "what it waits for, in words (\"daily budget\", \"consent\")"
+  },
+  "reason": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 300,
+   "description": "why the last attempt ended without a result (a refusal, a timeout, a limit)"
+  },
+  "inputs": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "batch": {
+     "type": "string",
+     "pattern": "^b[0-9a-f]{8,16}$"
+    },
+    "family": {
+     "type": "string",
+     "maxLength": 20
+    },
+    "node": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "notes": {
+     "type": "array",
+     "maxItems": 200,
+     "items": {
+      "type": "string",
+      "maxLength": 40
+     }
+    },
+    "n": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 3000
+    }
+   }
+  },
+  "output": {
+   "enum": [
+    "profile.v1",
+    "recipe.v1",
+    "labels.v1",
+    "verdicts.v1",
+    "narrative.v1",
+    "revision",
+    "vocab.v1"
+   ]
+  },
+  "consent": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "level",
+    "rev"
+   ],
+   "properties": {
+    "level": {
+     "enum": [
+      "local_only",
+      "names",
+      "samples",
+      "deep"
+     ]
+    },
+    "rev": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "needs": {
+   "enum": [
+    "names",
+    "samples",
+    "deep"
+   ],
+   "description": "the level the task does its full work at; below it, it works with what that level allows (names: the folder map and the frame only)"
+  },
+  "thread": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "description": "the organization's conversation the task is offered in (its lease is the task's)"
+  },
+  "message": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "description": "the message that offered the latest attempt"
+  },
+  "difficulty": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "measured, not self-reported (model-routing.v1)",
+   "properties": {
+    "agreement": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0,
+     "maximum": 1
+    },
+    "margin": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0,
+     "maximum": 1
+    },
+    "impact": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "sensitive_borderline": {
+     "type": "boolean"
+    },
+    "items": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "tier": {
+   "enum": [
+    "easy",
+    "normal",
+    "hard"
+   ],
+   "description": "Difficulty tier (model-routing.v1): easy = bulk checks (Haiku-class), normal = judgment (Sonnet-class), hard = the hardest calls (Opus-class)."
+  },
+  "route": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "provider",
+    "model"
+   ],
+   "description": "Which agent provider and model made a contribution (every verdict records it).",
+   "properties": {
+    "provider": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,40}$"
+    },
+    "model": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "tier": {
+     "enum": [
+      "easy",
+      "normal",
+      "hard"
+     ],
+     "description": "Difficulty tier (model-routing.v1): easy = bulk checks (Haiku-class), normal = judgment (Sonnet-class), hard = the hardest calls (Opus-class)."
+    }
+   }
+  },
+  "estimate": {
+   "$ref": "spend.v1.json#/$defs/amount"
+  },
+  "spent": {
+   "$ref": "spend.v1.json#/$defs/amount"
+  },
+  "result": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "profile_rev": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "summary": {
+     "type": "string",
+     "maxLength": 300
+    }
+   }
+  },
+  "lease": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "attempts": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "steps": {
+   "type": "integer",
+   "minimum": 0,
+   "description": "agent-step.v1 events so far"
+  },
+  "created_at": {
+   "type": "integer"
+  },
+  "updated_at": {
+   "type": "integer"
+  }
+ }
+}

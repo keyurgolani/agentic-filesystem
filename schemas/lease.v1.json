@@ -1,0 +1,40 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/lease.v1.json",
+ "title": "A thread lease (AGENT.md §4).",
+ "type": "object",
+ "required": [
+  "thread_id",
+  "mode",
+  "token",
+  "state",
+  "expires_at"
+ ],
+ "properties": {
+  "thread_id": {
+   "type": "integer"
+  },
+  "agent_id": {
+   "type": "string"
+  },
+  "mode": {
+   "enum": [
+    "interactive",
+    "runner"
+   ]
+  },
+  "token": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "state": {
+   "enum": [
+    "hard",
+    "soft"
+   ]
+  },
+  "expires_at": {
+   "type": "integer"
+  }
+ }
+}

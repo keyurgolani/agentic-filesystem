@@ -1,0 +1,164 @@
+{
+ "valid": [
+  {
+   "batch": "b0123abcd",
+   "facet": "subject",
+   "model": {
+    "provider": "claude-code",
+    "model": "sonnet",
+    "tier": "normal"
+   },
+   "prompt_ver": "label@1",
+   "vocab_rev": 2,
+   "labels": [
+    {
+     "item": 1,
+     "value": "moment.people"
+    },
+    {
+     "item": "#88",
+     "value": "screen.chat",
+     "reason": "a chat app"
+    },
+    {
+     "item": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "value": "forward.greeting",
+     "unsure": true
+    }
+   ]
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "batch": "b0123abcd",
+    "facet": "subject",
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    },
+    "prompt_ver": "label@1",
+    "vocab_rev": 2,
+    "labels": [
+     {
+      "item": "/srv/x/IMG_1.jpg",
+      "value": "moment.people"
+     },
+     {
+      "item": "#88",
+      "value": "screen.chat",
+      "reason": "a chat app"
+     },
+     {
+      "item": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "forward.greeting",
+      "unsure": true
+     }
+    ]
+   },
+   "must be integer"
+  ],
+  [
+   {
+    "batch": "b0123abcd",
+    "facet": "subject",
+    "prompt_ver": "label@1",
+    "vocab_rev": 2,
+    "labels": [
+     {
+      "item": 1,
+      "value": "moment.people"
+     },
+     {
+      "item": "#88",
+      "value": "screen.chat",
+      "reason": "a chat app"
+     },
+     {
+      "item": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "forward.greeting",
+      "unsure": true
+     }
+    ]
+   },
+   "required"
+  ],
+  [
+   {
+    "batch": "b0123abcd",
+    "facet": "subject",
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    },
+    "prompt_ver": "label@1",
+    "vocab_rev": 2,
+    "labels": []
+   },
+   "at least 1"
+  ],
+  [
+   {
+    "batch": "batch-1",
+    "facet": "subject",
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    },
+    "prompt_ver": "label@1",
+    "vocab_rev": 2,
+    "labels": [
+     {
+      "item": 1,
+      "value": "moment.people"
+     },
+     {
+      "item": "#88",
+      "value": "screen.chat",
+      "reason": "a chat app"
+     },
+     {
+      "item": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "forward.greeting",
+      "unsure": true
+     }
+    ]
+   },
+   "does not match"
+  ],
+  [
+   {
+    "batch": "b0123abcd",
+    "facet": "subject",
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    },
+    "prompt_ver": "label@1",
+    "vocab_rev": 2,
+    "labels": [
+     {
+      "item": 1,
+      "value": "moment.people",
+      "path": "/srv/x"
+     },
+     {
+      "item": "#88",
+      "value": "screen.chat",
+      "reason": "a chat app"
+     },
+     {
+      "item": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "forward.greeting",
+      "unsure": true
+     }
+    ]
+   },
+   "unknown field"
+  ]
+ ]
+}

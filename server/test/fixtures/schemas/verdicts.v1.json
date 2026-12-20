@@ -1,0 +1,172 @@
+{
+ "valid": [
+  {
+   "batch": "b0123abcd",
+   "facet": "subject",
+   "model": {
+    "provider": "claude-code",
+    "model": "haiku",
+    "tier": "easy"
+   },
+   "verdicts": [
+    {
+     "item": 1,
+     "verdict": "ok"
+    },
+    {
+     "item": 2,
+     "verdict": "change",
+     "value": "document.receipt",
+     "reason": "a paper receipt on a table"
+    },
+    {
+     "item": 3,
+     "verdict": "unsure"
+    },
+    {
+     "item": 4,
+     "verdict": "sensitive"
+    }
+   ]
+  },
+  {
+   "batch": "b0123abcd",
+   "facet": "subject",
+   "model": {
+    "provider": "claude-code",
+    "model": "haiku",
+    "tier": "easy"
+   },
+   "verdicts": [
+    {
+     "item": "#12",
+     "verdict": "ok"
+    }
+   ],
+   "blind": true
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "batch": "b0123abcd",
+    "facet": "subject",
+    "model": {
+     "provider": "claude-code",
+     "model": "haiku",
+     "tier": "easy"
+    },
+    "verdicts": [
+     {
+      "item": 1,
+      "verdict": "ok"
+     },
+     {
+      "item": 2,
+      "verdict": "change"
+     },
+     {
+      "item": 3,
+      "verdict": "unsure"
+     },
+     {
+      "item": 4,
+      "verdict": "sensitive"
+     }
+    ]
+   },
+   "required"
+  ],
+  [
+   {
+    "batch": "b0123abcd",
+    "facet": "subject",
+    "model": {
+     "provider": "claude-code",
+     "model": "haiku",
+     "tier": "easy"
+    },
+    "verdicts": [
+     {
+      "item": 1,
+      "verdict": "move"
+     },
+     {
+      "item": 2,
+      "verdict": "change",
+      "value": "document.receipt",
+      "reason": "a paper receipt on a table"
+     },
+     {
+      "item": 3,
+      "verdict": "unsure"
+     },
+     {
+      "item": 4,
+      "verdict": "sensitive"
+     }
+    ]
+   },
+   "one of"
+  ],
+  [
+   {
+    "batch": "b0123abcd",
+    "facet": "subject",
+    "verdicts": [
+     {
+      "item": 1,
+      "verdict": "ok"
+     },
+     {
+      "item": 2,
+      "verdict": "change",
+      "value": "document.receipt",
+      "reason": "a paper receipt on a table"
+     },
+     {
+      "item": 3,
+      "verdict": "unsure"
+     },
+     {
+      "item": 4,
+      "verdict": "sensitive"
+     }
+    ]
+   },
+   "required"
+  ],
+  [
+   {
+    "batch": "b0123abcd",
+    "facet": "subject",
+    "model": {
+     "provider": "claude-code",
+     "model": "haiku",
+     "tier": "cheap"
+    },
+    "verdicts": [
+     {
+      "item": 1,
+      "verdict": "ok"
+     },
+     {
+      "item": 2,
+      "verdict": "change",
+      "value": "document.receipt",
+      "reason": "a paper receipt on a table"
+     },
+     {
+      "item": 3,
+      "verdict": "unsure"
+     },
+     {
+      "item": 4,
+      "verdict": "sensitive"
+     }
+    ]
+   },
+   "one of"
+  ]
+ ]
+}

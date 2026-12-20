@@ -1,0 +1,5 @@
+**
+!applier/afs_apply/**
+!applier/bin/**
+!schemas/**
+**/__pycache__

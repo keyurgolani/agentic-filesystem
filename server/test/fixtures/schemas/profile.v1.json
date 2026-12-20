@@ -1,0 +1,937 @@
+{
+ "valid": [
+  {
+   "summary": "A family archive with phone photos and household papers.",
+   "people": [
+    {
+     "id": "p1",
+     "label": "Alex (the owner)",
+     "evidence": [
+      "sheet:7#12"
+     ],
+     "source": "owner"
+    },
+    {
+     "id": "p2",
+     "label": "Maya",
+     "role": "child",
+     "evidence": [
+      "doc:5120",
+      "face:c14"
+     ],
+     "source": "agent",
+     "confirm": true
+    }
+   ],
+   "entities": [
+    {
+     "id": "e:chase",
+     "type": "bank",
+     "name": "Chase",
+     "aliases": [
+      "JPMORGAN CHASE BANK, N.A."
+     ],
+     "domain": "Finance",
+     "items": 212,
+     "evidence": [
+      "doc:4411"
+     ]
+    }
+   ],
+   "domains": {
+    "Finance": 0.34,
+    "Work": 0.21
+   },
+   "projects": [
+    {
+     "id": "pr1",
+     "name": "2025 Kitchen remodel",
+     "window": [
+      "2025-01",
+      "2025-06"
+     ],
+     "keywords": [
+      "cabinet"
+     ],
+     "entities": [
+      "e:chase"
+     ],
+     "evidence": [
+      "cluster:doc-4"
+     ]
+    }
+   ],
+   "events_named": [
+    {
+     "event": "ev:31",
+     "name": "2024-07 Lake Tahoe",
+     "why": "cabin, lake, 3 days",
+     "evidence": [
+      "sheet:3#1"
+     ]
+    }
+   ],
+   "conventions": {
+    "date": "YYYY-MM",
+    "case": "Title",
+    "separator": " ",
+    "existing_top": [
+     "Photos",
+     "Taxes"
+    ],
+    "jd": false,
+    "para": false
+   },
+   "patterns": [
+    {
+     "id": "P2",
+     "family": "photos",
+     "fit": 0.78,
+     "why": "62 % of photos sit in 41 trips"
+    }
+   ],
+   "sensitive_zones": [
+    {
+     "node": "n12",
+     "why": "visas and passports",
+     "count": 37
+    }
+   ],
+   "observations": [
+    {
+     "text": "The Screenshots folder mixes chats and screenshots of family photos.",
+     "evidence": [
+      "sheet:2#4",
+      "sheet:2#9"
+     ]
+    }
+   ],
+   "open_questions": [
+    "q:people-maya"
+   ],
+   "model": {
+    "provider": "claude-code",
+    "model": "sonnet",
+    "tier": "normal"
+   }
+  },
+  {
+   "summary": "A small Downloads folder."
+  }
+ ],
+ "invalid": [
+  [
+   {
+    "summary": "A family archive with phone photos and household papers.",
+    "people": [
+     {
+      "id": "p1",
+      "label": "Alex (the owner)",
+      "evidence": [
+       "sheet:7#12"
+      ],
+      "source": "owner"
+     },
+     {
+      "id": "p2",
+      "label": "Maya",
+      "role": "child",
+      "evidence": [],
+      "source": "agent",
+      "confirm": true
+     }
+    ],
+    "entities": [
+     {
+      "id": "e:chase",
+      "type": "bank",
+      "name": "Chase",
+      "aliases": [
+       "JPMORGAN CHASE BANK, N.A."
+      ],
+      "domain": "Finance",
+      "items": 212,
+      "evidence": [
+       "doc:4411"
+      ]
+     }
+    ],
+    "domains": {
+     "Finance": 0.34,
+     "Work": 0.21
+    },
+    "projects": [
+     {
+      "id": "pr1",
+      "name": "2025 Kitchen remodel",
+      "window": [
+       "2025-01",
+       "2025-06"
+      ],
+      "keywords": [
+       "cabinet"
+      ],
+      "entities": [
+       "e:chase"
+      ],
+      "evidence": [
+       "cluster:doc-4"
+      ]
+     }
+    ],
+    "events_named": [
+     {
+      "event": "ev:31",
+      "name": "2024-07 Lake Tahoe",
+      "why": "cabin, lake, 3 days",
+      "evidence": [
+       "sheet:3#1"
+      ]
+     }
+    ],
+    "conventions": {
+     "date": "YYYY-MM",
+     "case": "Title",
+     "separator": " ",
+     "existing_top": [
+      "Photos",
+      "Taxes"
+     ],
+     "jd": false,
+     "para": false
+    },
+    "patterns": [
+     {
+      "id": "P2",
+      "family": "photos",
+      "fit": 0.78,
+      "why": "62 % of photos sit in 41 trips"
+     }
+    ],
+    "sensitive_zones": [
+     {
+      "node": "n12",
+      "why": "visas and passports",
+      "count": 37
+     }
+    ],
+    "observations": [
+     {
+      "text": "The Screenshots folder mixes chats and screenshots of family photos.",
+      "evidence": [
+       "sheet:2#4",
+       "sheet:2#9"
+      ]
+     }
+    ],
+    "open_questions": [
+     "q:people-maya"
+    ],
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    }
+   },
+   "at least 1"
+  ],
+  [
+   {
+    "summary": "A family archive with phone photos and household papers.",
+    "people": [
+     {
+      "id": "p1",
+      "label": "Alex (the owner)",
+      "evidence": [
+       "sheet:7#12"
+      ],
+      "source": "owner"
+     },
+     {
+      "id": "p2",
+      "label": "Maya",
+      "role": "child",
+      "source": "agent",
+      "confirm": true
+     }
+    ],
+    "entities": [
+     {
+      "id": "e:chase",
+      "type": "bank",
+      "name": "Chase",
+      "aliases": [
+       "JPMORGAN CHASE BANK, N.A."
+      ],
+      "domain": "Finance",
+      "items": 212,
+      "evidence": [
+       "doc:4411"
+      ]
+     }
+    ],
+    "domains": {
+     "Finance": 0.34,
+     "Work": 0.21
+    },
+    "projects": [
+     {
+      "id": "pr1",
+      "name": "2025 Kitchen remodel",
+      "window": [
+       "2025-01",
+       "2025-06"
+      ],
+      "keywords": [
+       "cabinet"
+      ],
+      "entities": [
+       "e:chase"
+      ],
+      "evidence": [
+       "cluster:doc-4"
+      ]
+     }
+    ],
+    "events_named": [
+     {
+      "event": "ev:31",
+      "name": "2024-07 Lake Tahoe",
+      "why": "cabin, lake, 3 days",
+      "evidence": [
+       "sheet:3#1"
+      ]
+     }
+    ],
+    "conventions": {
+     "date": "YYYY-MM",
+     "case": "Title",
+     "separator": " ",
+     "existing_top": [
+      "Photos",
+      "Taxes"
+     ],
+     "jd": false,
+     "para": false
+    },
+    "patterns": [
+     {
+      "id": "P2",
+      "family": "photos",
+      "fit": 0.78,
+      "why": "62 % of photos sit in 41 trips"
+     }
+    ],
+    "sensitive_zones": [
+     {
+      "node": "n12",
+      "why": "visas and passports",
+      "count": 37
+     }
+    ],
+    "observations": [
+     {
+      "text": "The Screenshots folder mixes chats and screenshots of family photos.",
+      "evidence": [
+       "sheet:2#4",
+       "sheet:2#9"
+      ]
+     }
+    ],
+    "open_questions": [
+     "q:people-maya"
+    ],
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    }
+   },
+   "required"
+  ],
+  [
+   {
+    "summary": "A family archive with phone photos and household papers.",
+    "people": [
+     {
+      "id": "p1",
+      "label": "Alex (the owner)",
+      "evidence": [
+       "sheet:7#12"
+      ],
+      "source": "owner"
+     },
+     {
+      "id": "p2",
+      "label": "Maya",
+      "role": "child",
+      "evidence": [
+       "doc:5120",
+       "face:c14"
+      ],
+      "source": "agent",
+      "confirm": true
+     }
+    ],
+    "entities": [
+     {
+      "id": "e:chase",
+      "type": "bank",
+      "name": "Chase",
+      "aliases": [
+       "JPMORGAN CHASE BANK, N.A."
+      ],
+      "domain": "Finance",
+      "items": 212,
+      "evidence": [
+       "doc:4411"
+      ]
+     }
+    ],
+    "domains": {
+     "Finance": 0.34,
+     "Work": 0.21
+    },
+    "projects": [
+     {
+      "id": "pr1",
+      "name": "2025 Kitchen remodel",
+      "window": [
+       "2025-01",
+       "2025-06"
+      ],
+      "keywords": [
+       "cabinet"
+      ],
+      "entities": [
+       "e:chase"
+      ],
+      "evidence": [
+       "cluster:doc-4"
+      ]
+     }
+    ],
+    "events_named": [
+     {
+      "event": "ev:31",
+      "name": "2024-07 Lake Tahoe",
+      "why": "cabin, lake, 3 days",
+      "evidence": [
+       "sheet:3#1"
+      ]
+     }
+    ],
+    "conventions": {
+     "date": "YYYY-MM",
+     "case": "Title",
+     "separator": " ",
+     "existing_top": [
+      "Photos",
+      "Taxes"
+     ],
+     "jd": false,
+     "para": false
+    },
+    "patterns": [
+     {
+      "id": "P2",
+      "family": "photos",
+      "fit": 0.78,
+      "why": "62 % of photos sit in 41 trips"
+     }
+    ],
+    "sensitive_zones": [
+     {
+      "node": "n12",
+      "why": "visas and passports",
+      "count": 37
+     }
+    ],
+    "observations": [
+     {
+      "text": "uncited"
+     }
+    ],
+    "open_questions": [
+     "q:people-maya"
+    ],
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    }
+   },
+   "required"
+  ],
+  [
+   {
+    "summary": "A family archive with phone photos and household papers.",
+    "people": [
+     {
+      "id": "p1",
+      "label": "Alex (the owner)",
+      "evidence": [
+       "sheet:7#12"
+      ],
+      "source": "owner"
+     },
+     {
+      "id": "p2",
+      "label": "Maya",
+      "role": "child",
+      "evidence": [
+       "doc:5120",
+       "face:c14"
+      ],
+      "source": "agent",
+      "confirm": true
+     }
+    ],
+    "entities": [
+     {
+      "id": "e:chase",
+      "type": "friend",
+      "name": "Chase",
+      "aliases": [
+       "JPMORGAN CHASE BANK, N.A."
+      ],
+      "domain": "Finance",
+      "items": 212,
+      "evidence": [
+       "doc:4411"
+      ]
+     }
+    ],
+    "domains": {
+     "Finance": 0.34,
+     "Work": 0.21
+    },
+    "projects": [
+     {
+      "id": "pr1",
+      "name": "2025 Kitchen remodel",
+      "window": [
+       "2025-01",
+       "2025-06"
+      ],
+      "keywords": [
+       "cabinet"
+      ],
+      "entities": [
+       "e:chase"
+      ],
+      "evidence": [
+       "cluster:doc-4"
+      ]
+     }
+    ],
+    "events_named": [
+     {
+      "event": "ev:31",
+      "name": "2024-07 Lake Tahoe",
+      "why": "cabin, lake, 3 days",
+      "evidence": [
+       "sheet:3#1"
+      ]
+     }
+    ],
+    "conventions": {
+     "date": "YYYY-MM",
+     "case": "Title",
+     "separator": " ",
+     "existing_top": [
+      "Photos",
+      "Taxes"
+     ],
+     "jd": false,
+     "para": false
+    },
+    "patterns": [
+     {
+      "id": "P2",
+      "family": "photos",
+      "fit": 0.78,
+      "why": "62 % of photos sit in 41 trips"
+     }
+    ],
+    "sensitive_zones": [
+     {
+      "node": "n12",
+      "why": "visas and passports",
+      "count": 37
+     }
+    ],
+    "observations": [
+     {
+      "text": "The Screenshots folder mixes chats and screenshots of family photos.",
+      "evidence": [
+       "sheet:2#4",
+       "sheet:2#9"
+      ]
+     }
+    ],
+    "open_questions": [
+     "q:people-maya"
+    ],
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    }
+   },
+   "one of"
+  ],
+  [
+   {
+    "summary": "A family archive with phone photos and household papers.",
+    "people": [
+     {
+      "id": "p1",
+      "label": "Alex (the owner)",
+      "evidence": [
+       "sheet:7#12"
+      ],
+      "source": "owner"
+     },
+     {
+      "id": "p2",
+      "label": "Maya",
+      "role": "child",
+      "evidence": [
+       "doc:5120",
+       "face:c14"
+      ],
+      "source": "agent",
+      "confirm": true
+     }
+    ],
+    "entities": [
+     {
+      "id": "e:chase",
+      "type": "bank",
+      "name": "Chase",
+      "aliases": [
+       "JPMORGAN CHASE BANK, N.A."
+      ],
+      "domain": "Finance",
+      "items": 212,
+      "evidence": [
+       "doc:4411"
+      ]
+     }
+    ],
+    "domains": {
+     "Finance": 0.34,
+     "Work": 0.21
+    },
+    "projects": [
+     {
+      "id": "pr1",
+      "name": "2025 Kitchen remodel",
+      "window": [
+       "2025-01",
+       "2025-06"
+      ],
+      "keywords": [
+       "cabinet"
+      ],
+      "entities": [
+       "e:chase"
+      ],
+      "evidence": [
+       "cluster:doc-4"
+      ]
+     }
+    ],
+    "events_named": [
+     {
+      "event": "ev:31",
+      "name": "2024-07 Lake Tahoe",
+      "why": "cabin, lake, 3 days",
+      "evidence": [
+       "sheet:3#1"
+      ]
+     }
+    ],
+    "conventions": {
+     "date": "YYYY-MM",
+     "case": "Title",
+     "separator": " ",
+     "existing_top": [
+      "Photos",
+      "Taxes"
+     ],
+     "jd": false,
+     "para": false
+    },
+    "patterns": [
+     {
+      "id": "P16",
+      "family": "photos",
+      "fit": 0.78,
+      "why": "62 % of photos sit in 41 trips"
+     }
+    ],
+    "sensitive_zones": [
+     {
+      "node": "n12",
+      "why": "visas and passports",
+      "count": 37
+     }
+    ],
+    "observations": [
+     {
+      "text": "The Screenshots folder mixes chats and screenshots of family photos.",
+      "evidence": [
+       "sheet:2#4",
+       "sheet:2#9"
+      ]
+     }
+    ],
+    "open_questions": [
+     "q:people-maya"
+    ],
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    }
+   },
+   "does not match"
+  ],
+  [
+   {
+    "people": [
+     {
+      "id": "p1",
+      "label": "Alex (the owner)",
+      "evidence": [
+       "sheet:7#12"
+      ],
+      "source": "owner"
+     },
+     {
+      "id": "p2",
+      "label": "Maya",
+      "role": "child",
+      "evidence": [
+       "doc:5120",
+       "face:c14"
+      ],
+      "source": "agent",
+      "confirm": true
+     }
+    ],
+    "entities": [
+     {
+      "id": "e:chase",
+      "type": "bank",
+      "name": "Chase",
+      "aliases": [
+       "JPMORGAN CHASE BANK, N.A."
+      ],
+      "domain": "Finance",
+      "items": 212,
+      "evidence": [
+       "doc:4411"
+      ]
+     }
+    ],
+    "domains": {
+     "Finance": 0.34,
+     "Work": 0.21
+    },
+    "projects": [
+     {
+      "id": "pr1",
+      "name": "2025 Kitchen remodel",
+      "window": [
+       "2025-01",
+       "2025-06"
+      ],
+      "keywords": [
+       "cabinet"
+      ],
+      "entities": [
+       "e:chase"
+      ],
+      "evidence": [
+       "cluster:doc-4"
+      ]
+     }
+    ],
+    "events_named": [
+     {
+      "event": "ev:31",
+      "name": "2024-07 Lake Tahoe",
+      "why": "cabin, lake, 3 days",
+      "evidence": [
+       "sheet:3#1"
+      ]
+     }
+    ],
+    "conventions": {
+     "date": "YYYY-MM",
+     "case": "Title",
+     "separator": " ",
+     "existing_top": [
+      "Photos",
+      "Taxes"
+     ],
+     "jd": false,
+     "para": false
+    },
+    "patterns": [
+     {
+      "id": "P2",
+      "family": "photos",
+      "fit": 0.78,
+      "why": "62 % of photos sit in 41 trips"
+     }
+    ],
+    "sensitive_zones": [
+     {
+      "node": "n12",
+      "why": "visas and passports",
+      "count": 37
+     }
+    ],
+    "observations": [
+     {
+      "text": "The Screenshots folder mixes chats and screenshots of family photos.",
+      "evidence": [
+       "sheet:2#4",
+       "sheet:2#9"
+      ]
+     }
+    ],
+    "open_questions": [
+     "q:people-maya"
+    ],
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    }
+   },
+   "required"
+  ],
+  [
+   {
+    "summary": "A family archive with phone photos and household papers.",
+    "people": [
+     {
+      "id": "p1",
+      "label": "Alex (the owner)",
+      "evidence": [
+       "sheet:7#12"
+      ],
+      "source": "owner"
+     },
+     {
+      "id": "p2",
+      "label": "Maya",
+      "role": "child",
+      "evidence": [
+       "doc:5120",
+       "face:c14"
+      ],
+      "source": "agent",
+      "confirm": true
+     }
+    ],
+    "entities": [
+     {
+      "id": "e:chase",
+      "type": "bank",
+      "name": "Chase",
+      "aliases": [
+       "JPMORGAN CHASE BANK, N.A."
+      ],
+      "domain": "Finance",
+      "items": 212,
+      "evidence": [
+       "doc:4411"
+      ]
+     }
+    ],
+    "domains": {
+     "Finance": 0.34,
+     "Work": 0.21
+    },
+    "projects": [
+     {
+      "id": "pr1",
+      "name": "2025 Kitchen remodel",
+      "window": [
+       "2025-01",
+       "2025-06"
+      ],
+      "keywords": [
+       "cabinet"
+      ],
+      "entities": [
+       "e:chase"
+      ],
+      "evidence": [
+       "cluster:doc-4"
+      ]
+     }
+    ],
+    "events_named": [
+     {
+      "event": "ev:31",
+      "name": "2024-07 Lake Tahoe",
+      "why": "cabin, lake, 3 days",
+      "evidence": [
+       "sheet:3#1"
+      ]
+     }
+    ],
+    "conventions": {
+     "date": "YYYY-MM",
+     "case": "Title",
+     "separator": " ",
+     "existing_top": [
+      "Photos",
+      "Taxes"
+     ],
+     "jd": false,
+     "para": false
+    },
+    "patterns": [
+     {
+      "id": "P2",
+      "family": "photos",
+      "fit": 0.78,
+      "why": "62 % of photos sit in 41 trips"
+     }
+    ],
+    "sensitive_zones": [
+     {
+      "path": "/srv/x/Immigration",
+      "why": "x"
+     }
+    ],
+    "observations": [
+     {
+      "text": "The Screenshots folder mixes chats and screenshots of family photos.",
+      "evidence": [
+       "sheet:2#4",
+       "sheet:2#9"
+      ]
+     }
+    ],
+    "open_questions": [
+     "q:people-maya"
+    ],
+    "model": {
+     "provider": "claude-code",
+     "model": "sonnet",
+     "tier": "normal"
+    }
+   },
+   "unknown field"
+  ]
+ ]
+}

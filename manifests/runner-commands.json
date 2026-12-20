@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "description": "The commands the background agent may run, whichever agent tool serves the queue (docs/agent.md). One plain command each: no pipes, chains, substitutions or redirections. 'X Y *' matches X Y with any arguments, and X Y alone. The runner turns this list into each tool's own permission format (Claude Code --allowedTools, Codex execution-policy rules, OpenCode's bash map, Gemini CLI's policy file), and the guard hook (.claude/hooks/afs-guard.py, role runner) enforces it again for every tool. A deny entry wins over an allow entry.",
+  "allow": [
+    "afs show *", "afs pending", "afs plan *", "afs status *", "afs reply *", "afs lease *",
+    "afs annotate *", "afs annotations *", "afs ask *", "afs questions *", "afs propose *", "afs send-to *",
+    "afs organize *", "afs org *", "afs summarize *",
+    "afs tools scan", "afs tools list", "afs tools recommend *", "afs capabilities *",
+    "afs integrations list *", "afs integrations show *", "afs attrs *",
+    "afs read *", "afs sample *", "afs task *", "afs chat *",
+    "afs-apply status *"
+  ],
+  "deny": [
+    "afs lease takeover *", "afs integrations import-key *", "afs set-password *", "afs tools install *", "afs-apply undo *"
+  ]
+}

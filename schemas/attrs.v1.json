@@ -1,0 +1,113 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/attrs.v1.json",
+ "title": "One attribute value of an item, with its provenance (ATTRIBUTES.md §1, §9).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "sha1",
+  "key",
+  "value",
+  "source",
+  "extractor",
+  "privacy"
+ ],
+ "properties": {
+  "sha1": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{40}$"
+  },
+  "key": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_]{0,40}(\\.[a-z0-9_]{1,40}){0,2}$",
+   "description": "capture_form, subject, screen_shows, copy_of, sensitivity, doc_type, page_thumb, ..."
+  },
+  "value": {
+   "description": "JSON: a string, number, list or object"
+  },
+  "conf": {
+   "type": [
+    "number",
+    "null"
+   ],
+   "minimum": 0,
+   "maximum": 1
+  },
+  "source": {
+   "enum": [
+    "fs",
+    "meta",
+    "parser",
+    "heuristic",
+    "zero_shot",
+    "head",
+    "local",
+    "rule",
+    "agent",
+    "agent_review",
+    "owner"
+   ],
+   "description": "Precedence for attr_best: owner > rule > agent_review > agent > head > zero_shot > local > heuristic > parser > meta > fs."
+  },
+  "extractor": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_.-]{0,60}@[0-9][0-9a-z.-]{0,20}$",
+   "description": "name@version"
+  },
+  "privacy": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 3,
+   "description": "P0 metadata, P1 local reading only, P2 a derivative an agent may see under consent, P3 never leaves (protected, sensitive)."
+  },
+  "role": {
+   "enum": [
+    "hint",
+    "meaning"
+   ],
+   "description": "hint: may only nudge a meaning facet (capture_form; S1, S3). meaning: may place an item."
+  },
+  "evidence": {
+   "type": [
+    "object",
+    "array",
+    "null"
+   ]
+  },
+  "model": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "provider",
+    "model"
+   ],
+   "description": "Which agent provider and model made a contribution (every verdict records it).",
+   "properties": {
+    "provider": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,40}$"
+    },
+    "model": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "tier": {
+     "enum": [
+      "easy",
+      "normal",
+      "hard"
+     ],
+     "description": "Difficulty tier (model-routing.v1): easy = bulk checks (Haiku-class), normal = judgment (Sonnet-class), hard = the hardest calls (Opus-class)."
+    }
+   }
+  },
+  "created_at": {
+   "type": "integer"
+  },
+  "stale": {
+   "type": "boolean",
+   "description": "set when the extractor version moved on (recomputed lazily)"
+  }
+ }
+}

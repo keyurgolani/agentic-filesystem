@@ -1,0 +1,73 @@
+# Continuous integration: the same checks as `scripts/dev.sh check` (the private-data scan, every test suite,
+# the OpenAPI check, TypeScript strict), plus the image builds and the worker suite inside its image.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Private-data scan (every tracked file)
+        run: scripts/check-private.sh
+      - name: Private-data scan (commit messages of this push or pull request)
+        if: github.event_name == 'pull_request'
+        run: |
+          for c in $(git rev-list "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"); do
+            git log -1 --format=%B "$c" > "$RUNNER_TEMP/msg"
+            scripts/check-private.sh --message "$RUNNER_TEMP/msg"
+          done
+      - name: System packages, as in the worker image (libvips with HEIC, exiftool, poppler)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libvips42t64 libheif1 libde265-0 libimage-exiftool-perl poppler-utils
+      - name: Install dependencies
+        run: |
+          (cd server && npm ci)
+          (cd web && npm ci)
+          python -m pip install --require-hashes -r worker/requirements/onnx.txt
+      - name: Tests, OpenAPI check and TypeScript (scripts/dev.sh test)
+        run: scripts/dev.sh test
+
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the web, worker (cpu) and applier images
+        run: |
+          docker build -f server/Dockerfile -t agentic-filesystem-web:ci .
+          docker build -f worker/Dockerfile --target cpu -t agentic-filesystem-worker:ci .
+          docker build -f applier/Dockerfile -t agentic-filesystem-applier:ci .
+      - name: Worker suite inside its image
+        run: docker run --rm --network none --entrypoint python agentic-filesystem-worker:ci -m unittest discover -s tests
+      - name: The compose file and .env.example agree
+        run: |
+          cp .env.example .env
+          cp compose.override.example.yaml compose.override.yaml
+          docker compose config --quiet

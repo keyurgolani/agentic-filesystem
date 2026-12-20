@@ -1,0 +1,59 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/annotation.v1.json",
+ "title": "A note on a file or folder.",
+ "type": "object",
+ "required": [
+  "path",
+  "title"
+ ],
+ "properties": {
+  "path": {
+   "type": "string",
+   "pattern": "^/",
+   "maxLength": 4096
+  },
+  "kind": {
+   "enum": [
+    "summary",
+    "info",
+    "stats",
+    "warning",
+    "suggestion",
+    "question",
+    "note"
+   ]
+  },
+  "key": {
+   "type": "string",
+   "maxLength": 100
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200
+  },
+  "body": {
+   "type": "string",
+   "maxLength": 100000
+  },
+  "body_format": {
+   "enum": [
+    "markdown",
+    "json"
+   ]
+  },
+  "author": {
+   "type": "string",
+   "pattern": "^(claude|system|local-model:[A-Za-z0-9_.:/-]{1,80}|user:[A-Za-z0-9_-]{1,40})$"
+  },
+  "thread_id": {
+   "type": [
+    "integer",
+    "string",
+    "null"
+   ]
+  }
+ },
+ "description": "kind note with author user:<id> is a person's own note (PUT /api/v1/notes); agents never write one."
+}

@@ -1,0 +1,2178 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://agentic-filesystem.example/schemas/api.v1.json",
+ "title": "Request bodies of the API v1 write endpoints (openapi/afs.v1.yaml refers here).",
+ "type": "object",
+ "$defs": {
+  "thread_create": {
+   "type": "object",
+   "properties": {
+    "text": {
+     "type": "string",
+     "maxLength": 50000
+    },
+    "selection": {
+     "type": "array",
+     "maxItems": 10000,
+     "items": {
+      "type": "string",
+      "pattern": "^/",
+      "maxLength": 4096
+     }
+    },
+    "action": {
+     "$ref": "action.v1.json"
+    },
+    "threadId": {},
+    "ack": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "enum": [
+       "synced",
+       "unverified"
+      ]
+     },
+     "description": "Acknowledgements for this change: synced = I understand it repeats on every synced device"
+    }
+   }
+  },
+  "reply": {
+   "type": "object",
+   "required": [
+    "text"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "text": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200000
+    },
+    "status": {
+     "enum": [
+      "queued",
+      "seen",
+      "working",
+      "needs_input",
+      "done",
+      "failed"
+     ]
+    },
+    "refresh": {
+     "type": "array",
+     "maxItems": 200,
+     "items": {
+      "type": "string",
+      "pattern": "^/",
+      "maxLength": 4096
+     }
+    }
+   }
+  },
+  "status": {
+   "type": "object",
+   "required": [
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "status": {
+     "enum": [
+      "queued",
+      "seen",
+      "working",
+      "needs_input",
+      "done",
+      "failed"
+     ]
+    }
+   }
+  },
+  "lease_claim": {
+   "type": "object",
+   "required": [
+    "thread_id"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "thread_id": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "agent_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9._:-]{1,80}$"
+    }
+   }
+  },
+  "propose": {
+   "$ref": "plan-draft.v3.json"
+  },
+  "propose_from_action": {
+   "type": "object",
+   "required": [
+    "thread_id"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "thread_id": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "message_id": {
+     "type": "integer",
+     "minimum": 1
+    }
+   }
+  },
+  "approve": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 20000
+    },
+    "ack": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "enum": [
+       "synced",
+       "unverified"
+      ]
+     }
+    }
+   }
+  },
+  "install_request": {
+   "type": "object",
+   "required": [
+    "entry_id"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "entry_id": {
+     "type": "string",
+     "pattern": "^[a-z0-9][a-z0-9._-]{0,80}$"
+    },
+    "thread_id": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "reason": {
+     "type": "string",
+     "maxLength": 2000
+    },
+    "evidence": {
+     "type": "object"
+    },
+    "decision": {
+     "enum": [
+      "approved"
+     ]
+    }
+   }
+  },
+  "install_decide": {
+   "type": "object",
+   "required": [
+    "decision"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "decision": {
+     "enum": [
+      "approved",
+      "declined",
+      "never"
+     ]
+    }
+   }
+  },
+  "install_state": {
+   "type": "object",
+   "required": [
+    "state"
+   ],
+   "properties": {
+    "state": {
+     "enum": [
+      "installing",
+      "done",
+      "failed",
+      "removed",
+      "needs_checksum"
+     ]
+    },
+    "progress": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "receipt": {
+     "type": "object"
+    },
+    "error": {
+     "type": "string"
+    },
+    "removed": {
+     "type": "array"
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "rate": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "eta_s": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 1000
+    },
+    "observed": {
+     "type": "object",
+     "description": "needs_checksum: the file the source publishes now (sha256, size, Last-Modified, url)",
+     "properties": {
+      "sha256": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "size": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "last_modified": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 100
+      },
+      "url": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 2048
+      }
+     }
+    }
+   }
+  },
+  "settings_put": {
+   "type": "object",
+   "required": [
+    "value"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "value": {}
+   }
+  },
+  "internal_event": {
+   "type": "object",
+   "required": [
+    "type"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "type": "string",
+     "pattern": "^(job|photos|organize|question|tool|summaries|embeddings)\\.[a-z_.]+$"
+    },
+    "subject": {
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "data": {}
+   }
+  },
+  "reindex": {
+   "type": "object",
+   "required": [
+    "paths"
+   ],
+   "properties": {
+    "paths": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 10000,
+     "items": {
+      "type": "string",
+      "pattern": "^/",
+      "maxLength": 4096
+     }
+    },
+    "full": {
+     "type": "boolean"
+    }
+   }
+  },
+  "applier_result": {
+   "type": "object",
+   "required": [
+    "status"
+   ],
+   "properties": {
+    "status": {
+     "enum": [
+      "done",
+      "partial",
+      "refused",
+      "undone",
+      "stopped"
+     ]
+    },
+    "counts": {
+     "type": "object"
+    },
+    "problems": {
+     "type": "array"
+    },
+    "refresh": {
+     "type": "array"
+    },
+    "moves": {
+     "type": "array"
+    },
+    "log_dir": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "via": {
+     "enum": [
+      "service",
+      "cli"
+     ]
+    }
+   }
+  },
+  "applier_state": {
+   "type": "object",
+   "required": [
+    "state"
+   ],
+   "properties": {
+    "state": {
+     "const": "applying"
+    },
+    "via": {
+     "enum": [
+      "service",
+      "cli"
+     ]
+    }
+   }
+  },
+  "applier_undo_failed": {
+   "type": "object",
+   "required": [
+    "error"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "error": {
+     "type": "string",
+     "maxLength": 2000
+    }
+   }
+  },
+  "applier_install_result": {
+   "type": "object",
+   "required": [
+    "ok"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "ok": {
+     "type": "boolean"
+    },
+    "error": {
+     "type": "string",
+     "maxLength": 2000
+    },
+    "exit_code": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    }
+   }
+  },
+  "runner_pause": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "reason": {
+     "type": "string",
+     "maxLength": 200
+    }
+   }
+  },
+  "agent_question": {
+   "type": "object",
+   "properties": {
+    "target": {},
+    "thread_id": {},
+    "organizer": {},
+    "type": {
+     "enum": [
+      "single",
+      "multi",
+      "yesno",
+      "text"
+     ]
+    },
+    "prompt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 600
+    },
+    "why": {
+     "type": "string",
+     "maxLength": 1000
+    },
+    "options": {
+     "type": "array",
+     "maxItems": 12
+    },
+    "about": {
+     "type": "array",
+     "maxItems": 24,
+     "items": {
+      "type": "string",
+      "pattern": "^/",
+      "maxLength": 4096
+     }
+    },
+    "apply_to_similar": {
+     "type": "boolean"
+    },
+    "evidence": {
+     "type": "array",
+     "maxItems": 12,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+     },
+     "description": "What the question is about, as Claude saw it: b…#n tiles, #id, a SHA-1 or a path (WP-C10). Images show as thumbnails, documents as redacted snippets."
+    },
+    "org": {
+     "type": "string",
+     "pattern": "^o[0-9a-f]{12}$",
+     "description": "Ask at this organization's Clarify (the photos part for images, else the files part)."
+    },
+    "n": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "How many items the answer decides (its reach), when more than the evidence shows."
+    }
+   }
+  },
+  "login": {
+   "type": "object",
+   "properties": {
+    "password": {
+     "type": "string",
+     "maxLength": 1024
+    },
+    "remember": {
+     "type": "boolean"
+    }
+   }
+  },
+  "runner_notice": {
+   "type": "object",
+   "required": [
+    "thread_id",
+    "text"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "thread_id": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "text": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 500
+    }
+   }
+  },
+  "integration_action": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "without_key": {
+     "type": "boolean",
+     "description": "Enable a kind that needs a key without one (only what needs no key works)"
+    },
+    "content_ack": {
+     "type": "boolean",
+     "description": "The admin read that file contents are sent to this service"
+    },
+    "faces_ack": {
+     "type": "boolean",
+     "description": "The admin read the face-model licence notice"
+    },
+    "features": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "faces",
+       "names"
+      ]
+     },
+     "maxItems": 4
+    }
+   }
+  },
+  "integration_patch": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "write_actions": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "rescan",
+       "send_to"
+      ]
+     },
+     "maxItems": 4
+    },
+    "trust": {
+     "enum": [
+      "read",
+      "metadata",
+      "write"
+     ]
+    },
+    "settings": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "send_content": {
+       "type": "boolean"
+      },
+      "faces_ack": {
+       "type": "boolean"
+      },
+      "names": {
+       "type": "boolean"
+      },
+      "rescan_delay_s": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 3600
+      },
+      "hash": {
+       "enum": [
+        "sha256",
+        "md5"
+       ]
+      },
+      "models": {
+       "type": "object",
+       "maxProperties": 200,
+       "additionalProperties": {
+        "type": "array",
+        "items": {
+         "enum": [
+          "llm.chat",
+          "vlm.chat",
+          "embed.text.doc",
+          "asr.transcribe",
+          "ocr.recognize",
+          "geo.reverse"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "base_url": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 300
+    },
+    "path_map": {
+     "type": "array",
+     "maxItems": 50,
+     "items": {
+      "type": "object",
+      "required": [
+       "service",
+       "host"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "service": {
+        "type": "string",
+        "maxLength": 1024
+       },
+       "host": {
+        "type": "string",
+        "maxLength": 1024
+       },
+       "rw": {
+        "type": "boolean"
+       }
+      }
+     }
+    }
+   }
+  },
+  "integration_add": {
+   "type": "object",
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]{2,40}$"
+    },
+    "base_url": {
+     "type": "string",
+     "maxLength": 300,
+     "description": "The service's address: on the LAN, or for a cloud kind HTTPS on its own hosts. A cloud kind may leave it out (its vendor's address); Azure needs your resource's."
+    },
+    "title": {
+     "type": "string",
+     "maxLength": 80,
+     "description": "A name for the connection (LM Studio, vLLM, ...)."
+    }
+   }
+  },
+  "integration_secret": {
+   "type": "object",
+   "additionalProperties": false,
+   "minProperties": 1,
+   "properties": {
+    "api_key": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096
+    },
+    "token": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096
+    },
+    "username": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 512
+    },
+    "password": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096
+    }
+   }
+  },
+  "plan_ack": {
+   "type": "object",
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "enum": [
+      "unverified",
+      "synced"
+     ]
+    }
+   }
+  },
+  "action_plan": {
+   "type": "object",
+   "required": [
+    "ops"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "title": {
+     "type": "string",
+     "maxLength": 200
+    },
+    "thread_id": {
+     "type": "integer"
+    },
+    "ops": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 2000,
+     "items": {
+      "$ref": "action-plan.v1.json#/$defs/op"
+     }
+    }
+   }
+  },
+  "organization_create": {
+   "type": "object",
+   "required": [
+    "folders"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "folders": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 20,
+     "items": {
+      "type": "string",
+      "pattern": "^/",
+      "maxLength": 4096
+     }
+    },
+    "lens": {
+     "enum": [
+      "auto",
+      "files",
+      "photos",
+      "both"
+     ]
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    }
+   }
+  },
+  "organization_answer": {
+   "type": "object",
+   "required": [
+    "question"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "question": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "value": {},
+    "state": {
+     "enum": [
+      "answered",
+      "skipped",
+      "unsure",
+      "undo"
+     ]
+    },
+    "similar": {
+     "type": "boolean"
+    }
+   }
+  },
+  "organization_revise": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "comments": {
+     "type": "array",
+     "maxItems": 50,
+     "items": {
+      "type": "object",
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "node": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 4096
+       },
+       "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+       }
+      }
+     }
+    },
+    "cancel": {
+     "type": "boolean"
+    }
+   }
+  },
+  "organization_approve": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "revision": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 20000
+    },
+    "options": {
+     "type": "object"
+    },
+    "ack": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "enum": [
+       "synced",
+       "unverified"
+      ]
+     }
+    }
+   }
+  },
+  "organization_revision": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "plan": {
+     "$ref": "plan-draft.v3.json"
+    },
+    "resolves": {
+     "type": "array",
+     "maxItems": 200,
+     "items": {
+      "type": "string",
+      "maxLength": 40
+     }
+    },
+    "note": {
+     "type": "string",
+     "maxLength": 4000
+    },
+    "edits": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 200,
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/files_edit"
+       },
+       {
+        "$ref": "#/$defs/photos_edit"
+       }
+      ]
+     }
+    },
+    "section": {
+     "type": "string",
+     "pattern": "^/",
+     "maxLength": 4096
+    },
+    "lens": {
+     "enum": [
+      "files",
+      "photos"
+     ],
+     "description": "Which part the edits revise (an organization with both lenses); without it the server picks the only part, files first."
+    },
+    "resolutions": {
+     "type": "object",
+     "maxProperties": 200,
+     "description": "One line per note this revision answers, saying what Claude saw and did (WP-C11: \"12 of these were bank letters, not receipts: moved them to Finance/Chase\").",
+     "propertyNames": {
+      "maxLength": 40
+     },
+     "additionalProperties": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     }
+    }
+   },
+   "description": "Claude's revision N+1: a plan draft (any lens) or edits of the proposal (files_edit for files, photos_edit for photos), with the notes it resolves and a short summary for the Notes rail. Exactly one of plan and edits.",
+   "oneOf": [
+    {
+     "required": [
+      "plan"
+     ]
+    },
+    {
+     "required": [
+      "edits"
+     ]
+    }
+   ]
+  },
+  "installer_heartbeat": {
+   "type": "object",
+   "properties": {
+    "pid": {
+     "type": "integer"
+    },
+    "cache": {
+     "type": "boolean"
+    }
+   }
+  },
+  "install_claim": {
+   "type": "object",
+   "required": [
+    "runner"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "runner": {
+     "enum": [
+      "service",
+      "applier"
+     ]
+    }
+   }
+  },
+  "files_edit": {
+   "type": "object",
+   "required": [
+    "op"
+   ],
+   "additionalProperties": false,
+   "description": "One edit of a files proposal (WP-F2, WP-R1): move paths into a folder, leave them where they are, recycle them, rename a proposed folder, turn a change on or off, the rebuildable-caches offer, or another version kept under the plain name. Paths are absolute or relative to the organization's folder, or a label saying what items are (the composer files them by it).",
+   "properties": {
+    "op": {
+     "enum": [
+      "move",
+      "leave",
+      "recycle",
+      "rename",
+      "change",
+      "caches",
+      "keep_version",
+      "label"
+     ]
+    },
+    "paths": {
+     "type": "array",
+     "maxItems": 5000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+     }
+    },
+    "to": {
+     "type": "string",
+     "maxLength": 4096
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 255
+    },
+    "folder": {
+     "type": "string",
+     "maxLength": 4096
+    },
+    "id": {
+     "type": "string",
+     "maxLength": 4200
+    },
+    "on": {
+     "type": "boolean"
+    },
+    "path": {
+     "type": "string",
+     "maxLength": 4096
+    },
+    "facet": {
+     "enum": [
+      "doc_type",
+      "domain",
+      "entity",
+      "subject_person",
+      "period",
+      "category"
+     ],
+     "description": "label: the facet (default doc_type)"
+    },
+    "value": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "description": "label: what the items are (WP-C11, Revise by looking)"
+    }
+   }
+  },
+  "photos_edit": {
+   "type": "object",
+   "required": [
+    "op"
+   ],
+   "additionalProperties": false,
+   "description": "One edit of a photos proposal (Claude's revision): move photos into a folder of the proposal, a new folder or a category; give them a category; name a new folder; rename an event or a folder; merge events (or folders); split an event by day or at a photo; leave photos where they are; recycle duplicates (never the last copy of a group). Photos are file ids, absolute paths or paths relative to the organized folder; folders are paths in the proposal (or a unique last name, or an event id). The worker keeps them as labels (source claude) and destinations for this library; a refused revision keeps nothing.",
+   "properties": {
+    "op": {
+     "enum": [
+      "move",
+      "category",
+      "new_folder",
+      "rename",
+      "merge",
+      "split",
+      "leave",
+      "recycle"
+     ]
+    },
+    "photos": {
+     "type": "array",
+     "maxItems": 5000,
+     "items": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096
+       }
+      ]
+     }
+    },
+    "paths": {
+     "type": "array",
+     "maxItems": 5000,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+     }
+    },
+    "to": {
+     "type": "string",
+     "maxLength": 4096
+    },
+    "category": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "name": {
+     "type": "string",
+     "maxLength": 4096
+    },
+    "folder": {
+     "type": "string",
+     "maxLength": 4096
+    },
+    "folders": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 50,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+     }
+    },
+    "by": {
+     "enum": [
+      "day"
+     ]
+    },
+    "at": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 1
+      },
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 4096
+      }
+     ]
+    }
+   }
+  },
+  "organization_edit": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "A direct edit of an organization's files proposal: one decision (key, value; null clears it) or edits.",
+   "properties": {
+    "section": {
+     "type": "string",
+     "pattern": "^/",
+     "maxLength": 4096
+    },
+    "key": {
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 4200
+    },
+    "value": {},
+    "edits": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 200,
+     "items": {
+      "$ref": "#/$defs/files_edit"
+     }
+    }
+   }
+  },
+  "organization_understanding": {
+   "type": "object",
+   "required": [
+    "path"
+   ],
+   "additionalProperties": false,
+   "description": "The owner corrects how Understand treats one part of the folder (a rule for that path), or forgets the correction.",
+   "properties": {
+    "path": {
+     "type": "string",
+     "pattern": "^/",
+     "maxLength": 4096
+    },
+    "treatment": {
+     "enum": [
+      "whole",
+      "photos",
+      "tidy",
+      "keep",
+      "protected",
+      "sort",
+      null
+     ]
+    },
+    "kind": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 40
+    },
+    "forget": {
+     "type": "boolean"
+    }
+   }
+  },
+  "organization_comment": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "Add a note for Claude (on a proposal node or the whole proposal), change a pending one, or delete it. Notes wait until Revise sends them.",
+   "properties": {
+    "id": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "node": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 4096
+    },
+    "label": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 512
+    },
+    "text": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4000
+    },
+    "delete": {
+     "type": "boolean"
+    }
+   }
+  },
+  "organization_restore": {
+   "type": "object",
+   "required": [
+    "revision"
+   ],
+   "additionalProperties": false,
+   "description": "Go back to an earlier revision: its decisions (files) become the proposal again, as a new revision.",
+   "properties": {
+    "revision": {
+     "type": "integer",
+     "minimum": 1
+    }
+   }
+  },
+  "organization_stop": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "resume": {
+     "type": "boolean"
+    }
+   },
+   "description": "Stop applying after the current file (resume: true carries on from the journal)."
+  },
+  "applier_progress": {
+   "type": "object",
+   "required": [
+    "done",
+    "total"
+   ],
+   "additionalProperties": false,
+   "description": "The applier's progress on one plan, from its journal (WP-A1): done of total, counts by op, done per destination folder, the latest changes and the skipped ones with their reason.",
+   "properties": {
+    "done": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "counts": {
+     "type": "object"
+    },
+    "folders": {
+     "type": "object"
+    },
+    "recent": {
+     "type": "array",
+     "maxItems": 20,
+     "items": {
+      "type": "object"
+     }
+    },
+    "skipped": {
+     "type": "array",
+     "maxItems": 200,
+     "items": {
+      "type": "object"
+     }
+    },
+    "started_at": {
+     "type": "integer"
+    },
+    "via": {
+     "enum": [
+      "service",
+      "cli"
+     ]
+    }
+   }
+  },
+  "install_checksum": {
+   "type": "object",
+   "required": [
+    "decision"
+   ],
+   "additionalProperties": false,
+   "description": "The admin approves (or declines) the exact file a republished source published (its sha256 as shown), or declines.",
+   "properties": {
+    "decision": {
+     "enum": [
+      "approve",
+      "decline"
+     ]
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    }
+   }
+  },
+  "consent_put": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "level"
+   ],
+   "description": "What an agent may see of an organization's content (schemas/content-consent.v1.json). Deep is set per place, never here.",
+   "properties": {
+    "level": {
+     "enum": [
+      "local_only",
+      "names",
+      "samples"
+     ]
+    }
+   }
+  },
+  "place_consent_put": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "path",
+    "level"
+   ],
+   "description": "A place or folder default: local_only (private), names, samples or deep (with confirm_deep); null clears it.",
+   "properties": {
+    "path": {
+     "type": "string",
+     "pattern": "^/",
+     "maxLength": 4096
+    },
+    "level": {
+     "enum": [
+      "local_only",
+      "names",
+      "samples",
+      "deep",
+      null
+     ]
+    },
+    "confirm_deep": {
+     "type": "boolean"
+    },
+    "why": {
+     "type": "string",
+     "maxLength": 300
+    }
+   }
+  },
+  "note_put": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "path",
+    "text"
+   ],
+   "description": "Your own note on a file or folder (\"Your note\", beside Claude's notes): one per person and path; DELETE /api/v1/notes?path= removes it.",
+   "properties": {
+    "path": {
+     "type": "string",
+     "pattern": "^/",
+     "maxLength": 4096
+    },
+    "text": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 20000
+    }
+   }
+  },
+  "agents_scan": {
+   "type": "object",
+   "required": [
+    "agents"
+   ],
+   "additionalProperties": true,
+   "description": "afs agents scan: the agent tools the host scan found (manifests/agents.json ids); found rows only.",
+   "properties": {
+    "agents": {
+     "type": "array",
+     "maxItems": 50,
+     "items": {
+      "type": "object",
+      "required": [
+       "id"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "maxLength": 40
+       }
+      }
+     }
+    },
+    "host": {
+     "type": "string",
+     "maxLength": 64
+    },
+    "version": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "at": {
+     "type": "integer"
+    }
+   }
+  },
+  "agent_backend_key": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "A key for a background agent tool, typed into Settings (write-only).",
+   "properties": {
+    "api_key": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096
+    },
+    "provider": {
+     "type": "string",
+     "maxLength": 41
+    }
+   }
+  },
+  "runner_report": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "The runner's own view: which agent tools its image has and which credential each one has (never the credential).",
+   "properties": {
+    "agent_id": {
+     "type": "string",
+     "maxLength": 80
+    },
+    "active": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "backends": {
+     "type": "object",
+     "maxProperties": 20,
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "installed": {
+        "type": "boolean"
+       },
+       "version": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 40
+       },
+       "credential": {
+        "enum": [
+         "key",
+         "env",
+         "login",
+         "none"
+        ]
+       },
+       "problem": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 200
+       }
+      }
+     }
+    }
+   }
+  },
+  "runner_steps": {
+   "type": "object",
+   "required": [
+    "steps"
+   ],
+   "additionalProperties": false,
+   "description": "A run's steps (the runner, throttled) or an interactive session's afs calls: agent-step.v1 fields (kind, a plain-words title, the afs subcommand only; never a tool's arguments). By thread, or by agent task or organization (the organization's thread). The server numbers them, adds the provider, model and tier, and broadcasts agent.step.",
+   "properties": {
+    "thread_id": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "backend": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "model": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "tier": {
+     "enum": [
+      "easy",
+      "normal",
+      "hard"
+     ]
+    },
+    "steps": {
+     "type": "array",
+     "maxItems": 20,
+     "items": {
+      "type": "object",
+      "required": [
+       "kind",
+       "title"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "kind": {
+        "enum": [
+         "look",
+         "read",
+         "tool",
+         "write",
+         "think",
+         "wait",
+         "done",
+         "failed"
+        ]
+       },
+       "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+       },
+       "tool": {
+        "type": "string",
+        "maxLength": 60
+       }
+      }
+     }
+    },
+    "task": {
+     "type": "string",
+     "pattern": "^t[0-9a-f]{12}$"
+    },
+    "org": {
+     "type": "string",
+     "pattern": "^o[0-9a-f]{12}$"
+    }
+   },
+   "anyOf": [
+    {
+     "required": [
+      "thread_id"
+     ]
+    },
+    {
+     "required": [
+      "task"
+     ]
+    },
+    {
+     "required": [
+      "org"
+     ]
+    }
+   ]
+  },
+  "organization_tasks_start": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "depth",
+    "confirm"
+   ],
+   "description": "Start the agent's work on an organization (its work queue) after the consent card: how thorough, the confirmation, an optional money limit (null = none, the default).",
+   "properties": {
+    "depth": {
+     "enum": [
+      "quick",
+      "thorough",
+      "deep"
+     ]
+    },
+    "confirm": {
+     "const": true
+    },
+    "limit_usd": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0,
+     "maximum": 100000
+    }
+   }
+  },
+  "organization_tasks_control": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "action"
+   ],
+   "properties": {
+    "action": {
+     "enum": [
+      "pause",
+      "resume",
+      "cancel",
+      "retry"
+     ]
+    }
+   }
+  },
+  "organization_budget_put": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "limit_usd"
+   ],
+   "description": "An organization's own money limit for its agent work; null removes it (no limit).",
+   "properties": {
+    "limit_usd": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0,
+     "maximum": 100000
+    }
+   }
+  },
+  "profile_correct": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "target",
+    "id",
+    "action"
+   ],
+   "description": "The owner corrects what the agent learned: confirm a person or entity, rename it, or remove it (also from the library-wide store), or merge an entity into another (the same bank or employer under two names).",
+   "properties": {
+    "target": {
+     "enum": [
+      "person",
+      "entity",
+      "project"
+     ]
+    },
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "action": {
+     "enum": [
+      "confirm",
+      "rename",
+      "remove",
+      "merge"
+     ]
+    },
+    "label": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "role": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "into": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "description": "merge: the entity this one is the same as (its name and aliases join that one's)"
+    }
+   }
+  },
+  "agent_sample": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "purpose"
+   ],
+   "description": "afs sample: a stratified sample of an organization's items for one purpose (schemas/sample.v1.json).",
+   "properties": {
+    "purpose": {
+     "enum": [
+      "profile",
+      "label",
+      "review",
+      "audit"
+     ]
+    },
+    "family": {
+     "enum": [
+      "image",
+      "document",
+      "media",
+      "code",
+      "archive",
+      "software",
+      "data",
+      "other"
+     ]
+    },
+    "cluster": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "n": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 600
+    },
+    "seed": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "agent_task_finish": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ok"
+   ],
+   "description": "The agent ends its attempt at a task: ok (its output was posted) or not, with why. A task without a valid output goes back to the queue.",
+   "properties": {
+    "ok": {
+     "type": "boolean"
+    },
+    "reason": {
+     "type": "string",
+     "maxLength": 300
+    }
+   }
+  },
+  "agent_profile_put": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "profile"
+   ],
+   "description": "afs org profile --set: the library profile (schemas/profile.v1.json). Every claim cites evidence the agent was given in this organization; uncited or unknown evidence is refused with every reason.",
+   "properties": {
+    "profile": {
+     "$ref": "profile.v1.json"
+    },
+    "task": {
+     "type": "string",
+     "pattern": "^t[0-9a-f]{12}$"
+    }
+   }
+  },
+  "runner_spend": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "backend"
+   ],
+   "description": "One background run's spend (spend.v1 rows by thread, organization, task and day). usd is null when the tool reports tokens only; billing says whether it is real API money or API-equivalent on a subscription.",
+   "properties": {
+    "thread_id": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 1
+    },
+    "org": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^o[0-9a-f]{12}$"
+    },
+    "task": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^t[0-9a-f]{12}$"
+    },
+    "run": {
+     "type": "string",
+     "maxLength": 80
+    },
+    "backend": {
+     "type": "string",
+     "maxLength": 40
+    },
+    "model": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "tier": {
+     "enum": [
+      "easy",
+      "normal",
+      "hard"
+     ]
+    },
+    "usd": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    },
+    "tokens_in": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "tokens_out": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "cache_read": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "turns": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "billing": {
+     "enum": [
+      "subscription",
+      "api",
+      "unknown"
+     ]
+    }
+   }
+  },
+  "agent_structure_post": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "afs org propose-structure: compile a recipe.v1 against the organization's items (without one: the three built-in recipes ranked by the patterns). Names-level facts only.",
+   "properties": {
+    "recipe": {
+     "$ref": "recipe.v1.json"
+    }
+   }
+  },
+  "agent_structure_put": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "recipe"
+   ],
+   "description": "afs org propose-structure --set: the recommended recipe and up to two alternatives, each with why it fits (cited); the owner chooses in the app.",
+   "properties": {
+    "recipe": {
+     "$ref": "recipe.v1.json"
+    },
+    "alternatives": {
+     "type": "array",
+     "maxItems": 3,
+     "items": {
+      "$ref": "recipe.v1.json"
+     }
+    },
+    "task": {
+     "type": "string",
+     "pattern": "^t[0-9a-f]{12}$"
+    }
+   }
+  },
+  "agent_labels_put": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "labels"
+   ],
+   "description": "afs org label: labels.v1 for one batch of this organization (by tile or id, never by path).",
+   "properties": {
+    "labels": {
+     "$ref": "labels.v1.json"
+    },
+    "task": {
+     "type": "string",
+     "pattern": "^t[0-9a-f]{12}$"
+    }
+   }
+  },
+  "agent_review_post": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "afs org review: the next review batch (the review band, hardest first). afs org audit: a blind audit batch.",
+   "properties": {
+    "family": {
+     "enum": [
+      "image",
+      "document"
+     ]
+    },
+    "n": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 500
+    },
+    "task": {
+     "type": "string",
+     "pattern": "^t[0-9a-f]{12}$"
+    }
+   }
+  },
+  "agent_verdicts_put": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "verdicts"
+   ],
+   "description": "afs org verdict: verdicts.v1 for a review or (blind) audit batch of this organization.",
+   "properties": {
+    "verdicts": {
+     "$ref": "verdicts.v1.json"
+    },
+    "task": {
+     "type": "string",
+     "pattern": "^t[0-9a-f]{12}$"
+    }
+   }
+  },
+  "organization_structure_put": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "recipe"
+   ],
+   "description": "The owner chooses a structure (one of the recipes offered, or the built-in ones): the proposals of the organization's folders use it.",
+   "properties": {
+    "recipe": {
+     "oneOf": [
+      {
+       "$ref": "recipe.v1.json"
+      },
+      {
+       "type": "string",
+       "pattern": "^[a-z0-9][a-z0-9-]{0,40}$"
+      }
+     ]
+    }
+   }
+  },
+  "chat_consent_request": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "items",
+    "reason"
+   ],
+   "description": "A consent card in a conversation (afs chat consent request; DECISIONS 9): exactly which items the agent would read and what would be sent. The owner answers in the app.",
+   "properties": {
+    "items": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 48,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "description": "An item: #id, a SHA-1, b…#n of a batch, or an absolute path"
+     }
+    },
+    "what": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 2,
+     "uniqueItems": true,
+     "items": {
+      "enum": [
+       "text",
+       "image"
+      ]
+     },
+     "description": "text: the first page as redacted text; image: a small thumbnail on a contact sheet. Default text."
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 400,
+     "description": "Why the answer needs the content, in plain words (shown on the card)"
+    }
+   }
+  },
+  "chat_consent_answer": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "choice"
+   ],
+   "description": "The owner's answer to a consent card: Allow once (these items), Allow for this folder (Samples for that place) or Don't.",
+   "properties": {
+    "choice": {
+     "enum": [
+      "once",
+      "folder",
+      "deny"
+     ]
+    }
+   }
+  },
+  "chat_sheet": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "items"
+   ],
+   "description": "Contact sheets of images a conversation may show (afs chat sheet): granted items, or items of a place at Samples.",
+   "properties": {
+    "items": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 96,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+     }
+    }
+   }
+  },
+  "chat_sample": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "A spread of a conversation's items, names only (afs sample --thread).",
+   "properties": {
+    "in": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 1024
+    },
+    "family": {
+     "enum": [
+      "image",
+      "document",
+      "media",
+      "code",
+      "archive",
+      "software",
+      "data",
+      "other"
+     ]
+    },
+    "n": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    }
+   }
+  },
+  "agent_narrative_put": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "narrative"
+   ],
+   "description": "The proposal narrative (afs org narrative; WP-C11): narrative.v1, every claim cited.",
+   "properties": {
+    "narrative": {
+     "$ref": "narrative.v1.json"
+    },
+    "task": {
+     "type": "string",
+     "pattern": "^t[0-9a-f]{12}$"
+    }
+   }
+  },
+  "agent_rule_post": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "rule"
+   ],
+   "description": "A rule.v2 to simulate or propose (afs org rules test|propose; WP-C11). It decides facets, never paths; a proposed rule changes nothing until the owner turns it on.",
+   "properties": {
+    "rule": {
+     "$ref": "rule.v2.json"
+    },
+    "task": {
+     "type": "string",
+     "pattern": "^t[0-9a-f]{12}$"
+    }
+   }
+  },
+  "rule2_act": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "The owner's action on a rule (approve, off, forget, simulate): the organization whose items it applies to now (else its own).",
+   "properties": {
+    "org": {
+     "type": "string",
+     "pattern": "^o[0-9a-f]{12}$"
+    }
+   }
+  },
+  "easy_gate_report": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "report"
+   ],
+   "description": "Both tiers' scores on the owner's labelled set (afs routing easy-gate; WP-C12b). The server decides pass or not from the numbers.",
+   "properties": {
+    "report": {
+     "type": "object",
+     "required": [
+      "easy",
+      "normal"
+     ],
+     "properties": {
+      "easy": {
+       "type": "object"
+      },
+      "normal": {
+       "type": "object"
+      },
+      "n": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "set": {
+       "type": "string",
+       "maxLength": 80
+      }
+     }
+    }
+   }
+  },
+  "capability_choice": {
+   "type": "object",
+   "required": [
+    "use",
+    "choice"
+   ],
+   "additionalProperties": false,
+   "description": "Settings -> AI & Tools: use this choice for a use (manifests/integrations.json uses). A cloud connection needs cloud: true, which allows the cloud for that use (providers.cloud_allowed).",
+   "properties": {
+    "use": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,30}$"
+    },
+    "choice": {
+     "type": "string",
+     "maxLength": 80,
+     "description": "auto, a built-in provider of the use, or a connection's id"
+    },
+    "model": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 160
+    },
+    "cloud": {
+     "type": "boolean",
+     "description": "The admin confirmed that this cloud service may serve the use (sensitive items never go to it)."
+    }
+   }
+  }
+ }
+}
