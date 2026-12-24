@@ -1,12 +1,37 @@
 # Agentic Filesystem
 
-A Finder-style web file browser for the machine it runs on (every disk and network share, or only the
-folders you choose), with Claude built in, and organizers that tidy a folder for you. You browse, search,
-preview and annotate your files from any browser on your network. When you want something changed (sort a
-camera roll, clear out duplicates, flatten a messy download folder) the app shows a plan first, and nothing
-on your disks changes until you approve it. Every change can be undone.
+A file browser for your own computer or home server, with Claude built in. Ask it to sort a photo library or a messy downloads folder and it shows you a plan first. Nothing changes until you approve, and every change can be undone.
 
-![Organizing a Downloads folder end to end: Claude reads it, asks one question, proposes the folders with a reason for every change, takes a note and writes revision 2, then applies it after approval](docs/screenshots/files.gif)
+**Status:** first public release (v0.0.1). Runs on Linux with Docker. It should also run on macOS and Windows through Docker Desktop, but that is not tested yet.
+
+![Organizing a Downloads folder: Claude asks one question, proposes a plan, and applies it after approval](docs/screenshots/files.gif)
+
+## How it keeps files safe
+
+- The app sees your disks as read-only.
+- Only one small component can make changes, only in folders you name, and only from a plan you approved.
+- It moves and renames. It never overwrites or deletes; trash is a move to a recycle folder.
+- Local by default. A cloud service is used only for a feature you chose it for.
+
+## Quick start
+
+You need Docker Engine 25 or later and Docker Compose 2.24 or later.
+
+```sh
+git clone https://github.com/keyurgolani/agentic-filesystem.git
+cd agentic-filesystem
+cp .env.example .env
+# In .env, set AFS_WRITABLE_VOLUMES to the folders plans may change
+cp compose.override.example.yaml compose.override.yaml   # list the same folders here
+cli/bin/afs set-password
+docker compose up -d --build
+```
+
+Open http://127.0.0.1:10109. [Full install guide](docs/install.md) · [Security model](SECURITY.md) · [Try the demo library](docs/demo.md)
+
+I designed and built this project, directing AI agents to deliver my design.
+
+## Features
 
 - **Files:** list, icon and column views, search over an index, Quick Look, drag and drop (or **Move to…**), a menu
   on everything (right-click, or long-press on a phone), favorites, notes and local-model summaries, and an inspector
@@ -39,7 +64,7 @@ on your disks changes until you approve it. Every change can be undone.
 ## See it work
 
 Everything below was recorded on the demo library: about a thousand generated files with made-up people, places
-and companies (`scripts/demo/make-library.py`). docs/demo.md shows how to run the same demo on your machine.
+and companies (`scripts/demo/make-library.py`). [docs/demo.md](docs/demo.md) shows how to run the same demo on your machine.
 
 **Photos.** 712 camera-roll photos become six named events and an everyday section, after one question about
 screenshots; 141 copies and burst frames go to the Recycle Bin, keeping the best of each group.
@@ -60,23 +85,7 @@ screenshots; 141 copies and burst frames go to the Recycle Bin, keeping the best
 | ![Clarify for documents: one question in the tray, with the documents it renames lit up in the folder](docs/screenshots/clarify-files.png) | ![Documents sorted by what they are: finance, health, taxes by year](docs/screenshots/organize-documents.png) |
 | ![Settings: every capability with its choices, built in, on your network or in the cloud; models install only when you press Install](docs/screenshots/settings.png) | ![On a phone: Home, photo events as cards, and a documents proposal](docs/screenshots/phone.png) |
 
-The previous design stays available for one release (Settings → General → Design).
-
-## Quick start (Linux)
-
-```sh
-git clone <this repository> agentic-filesystem && cd agentic-filesystem
-cp .env.example .env                               # every setting, documented; 127.0.0.1 only by default
-# in .env: AFS_WRITABLE_VOLUMES=/srv/media (the folders plans may change)
-cp compose.override.example.yaml compose.override.yaml   # the same folders, writable for the applier only
-cli/bin/afs set-password                           # sign-in (asks twice, no echo)
-docker compose up -d --build                       # http://127.0.0.1:10109
-```
-
-docs/install.md has the details, the GPU and Ollama options, macOS and Windows (Docker Desktop), upgrades and
-troubleshooting.
-
-## How it keeps your files safe
+## Safety in detail
 
 - **Everything is read-only in the app's containers.** The host's `/` (or each chosen folder) is mounted
   read-only, recursively; each container checks its mounts at start, in its health check and every 30 seconds.
