@@ -17,7 +17,7 @@ writable volumes as uid 1000 too (the container) or as your own user (the host s
 ## Linux
 
 ```sh
-git clone <this repository> agentic-filesystem && cd agentic-filesystem
+git clone https://github.com/keyurgolani/agentic-filesystem.git && cd agentic-filesystem
 cp .env.example .env && chmod 600 .env
 ```
 
